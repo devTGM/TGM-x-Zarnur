@@ -1092,20 +1092,28 @@
     margin-block: 12px 14px;
   }
   .zarnur-pdp__trust-card {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px 8px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: start;
+    gap: 4px;
     margin-block-start: 4px;
-    padding: 8px 4px;
+    padding: 8px 0;
   }
   .zarnur-pdp__trust-item {
-    flex: 0 0 calc(33.333% - 8px);
-    max-inline-size: 112px;
-    font-size: 10.5px;
+    min-inline-size: 0;
+    flex: none;
+    max-inline-size: none;
+    gap: 5px;
+    font-size: 9px;
+    line-height: 1.2;
   }
   .zarnur-pdp__trust-circle {
-    inline-size: 38px;
-    block-size: 38px;
+    inline-size: 34px;
+    block-size: 34px;
+  }
+  .zarnur-pdp__trust-circle svg {
+    inline-size: 16px;
+    block-size: 16px;
   }
   .zarnur-pdp__details-section {
     margin-block-start: 8px;
