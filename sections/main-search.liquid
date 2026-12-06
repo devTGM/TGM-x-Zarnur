@@ -1,5 +1,6 @@
 {%- comment -%}{{ 'hdt-card-products.css' | asset_url | stylesheet_tag }}{%- endcomment -%}
 {%- liquid
+  echo 'zarnur-sections.css' | asset_url | stylesheet_tag
   echo 'hdt-main-pages.css' | asset_url | stylesheet_tag
   echo 'hdt-pagination.css' | asset_url | stylesheet_tag
   assign color_list = 'products.theme_settings.color' | t | downcase | strip | replace: ' ,', ',' | replace: ', ', ',' | split: ',' | uniq
@@ -214,128 +215,14 @@
                       render 'card-product-list', card_product: product, class: "hdt-pr-list", section_id: section.id, sizes: sizes, image_ratio: section.settings.image_ratio, color_list: color_list, size_list: size_list, product_url: product_url, btn_wishlist_code: btn_wishlist_code, show_vendor: section.settings.show_vendor
                     endfor
                   else
-                    case section.settings.product_des
-                      when '1'
-                        capture btn_wishlist_code
-                          if settings.wishlist_mode != '0'
-                            render 'btn-wishlist', class: 'hdt-card-product__btn-wishlist hdt-pr_btn', placement: 'right'
-                          endif
-                        endcapture
-                        for product in search_products_list
-                          unless settings.remove_collection_url
-                            assign product_url = product.url | within: collection
-                          endunless
-                          render 'card-product1', card_product: product, class: "hdt-pr-style1", section_id: section.id, sizes: sizes, image_ratio: section.settings.image_ratio, color_list: color_list, size_list: size_list, product_url: product_url, btn_wishlist_code: btn_wishlist_code, show_vendor: section.settings.show_vendor
-                        endfor
-                      when '2'
-                        capture btn_wishlist_code
-                          if settings.wishlist_mode != '0'
-                            render 'btn-wishlist', class: 'hdt-card-product__btn-wishlist hdt-pr_btn', placement: 'top'
-                          endif
-                        endcapture
-                        for product in search_products_list
-                          unless settings.remove_collection_url
-                            assign product_url = product.url | within: collection
-                          endunless
-                          render 'card-product2', card_product: product, section_id: section.id, class: "hdt-pr-style2", sizes: sizes, image_ratio: section.settings.image_ratio, color_list: color_list, size_list: size_list, product_url: product_url, btn_wishlist_code: btn_wishlist_code, show_vendor: section.settings.show_vendor
-                        endfor
-                      when '3'
-                        capture btn_wishlist_code
-                          if settings.wishlist_mode != '0'
-                            render 'btn-wishlist', class: 'hdt-card-product__btn-wishlist hdt-pr_btn', placement: 'left'
-                          endif
-                        endcapture
-                        for product in search_products_list
-                          unless settings.remove_collection_url
-                            assign product_url = product.url | within: collection
-                          endunless
-                          render 'card-product3', card_product: product, section_id: section.id, class: "hdt-pr-style3", sizes: sizes, image_ratio: section.settings.image_ratio, color_list: color_list, size_list: size_list, product_url: product_url, btn_wishlist_code: btn_wishlist_code, show_vendor: section.settings.show_vendor
-                        endfor
-                      when '4'
-                        capture btn_wishlist_code
-                          if settings.wishlist_mode != '0'
-                            render 'btn-wishlist', class: 'hdt-card-product__btn-wishlist hdt-pr_btn', placement: 'top'
-                          endif
-                        endcapture
-                        for product in search_products_list
-                          unless settings.remove_collection_url
-                            assign product_url = product.url | within: collection
-                          endunless
-                          render 'card-product4', card_product: product, section_id: section.id, class: "hdt-pr-style4", sizes: sizes, image_ratio: section.settings.image_ratio, color_list: color_list, size_list: size_list, product_url: product_url, btn_wishlist_code: btn_wishlist_code, show_vendor: section.settings.show_vendor
-                        endfor
-                      when '5'
-                        capture btn_wishlist_code
-                          if settings.wishlist_mode != '0'
-                            render 'btn-wishlist', class: 'hdt-card-product__btn-wishlist hdt-pr_btn', placement: 'left'
-                          endif
-                        endcapture
-                        for product in search_products_list
-                          unless settings.remove_collection_url
-                            assign product_url = product.url | within: collection
-                          endunless
-                          render 'card-product5', card_product: product, section_id: section.id, class: "hdt-pr-style5", sizes: sizes, image_ratio: section.settings.image_ratio, color_list: color_list, size_list: size_list, product_url: product_url, btn_wishlist_code: btn_wishlist_code, show_vendor: section.settings.show_vendor
-                        endfor
-                      when '6'
-                        capture btn_wishlist_code
-                          if settings.wishlist_mode != '0'
-                            render 'btn-wishlist', class: 'hdt-card-product__btn-wishlist hdt-pr_btn', placement: 'left'
-                          endif
-                        endcapture
-                        for product in search_products_list
-                          unless settings.remove_collection_url
-                            assign product_url = product.url | within: collection
-                          endunless
-                          render 'card-product6', card_product: product, section_id: section.id, class: "hdt-pr-style6", sizes: sizes, image_ratio: section.settings.image_ratio, color_list: color_list, size_list: size_list, product_url: product_url, btn_wishlist_code: btn_wishlist_code, show_vendor: section.settings.show_vendor
-                        endfor
-                      when '7'
-                        capture btn_wishlist_code
-                          if settings.wishlist_mode != '0'
-                            render 'btn-wishlist', class: 'hdt-card-product__btn-wishlist hdt-pr_btn', placement: 'left'
-                          endif
-                        endcapture
-                        for product in search_products_list
-                          unless settings.remove_collection_url
-                            assign product_url = product.url | within: collection
-                          endunless
-                          render 'card-product7', card_product: product, section_id: section.id, class: "hdt-pr-style7", sizes: sizes, image_ratio: section.settings.image_ratio, color_list: color_list, size_list: size_list, product_url: product_url, btn_wishlist_code: btn_wishlist_code, show_vendor: section.settings.show_vendor
-                        endfor
-                      when '8'
-                        capture btn_wishlist_code
-                          if settings.wishlist_mode != '0'
-                            render 'btn-wishlist', class: 'hdt-card-product__btn-wishlist hdt-pr_btn', placement: 'left'
-                          endif
-                        endcapture
-                        for product in search_products_list
-                          unless settings.remove_collection_url
-                            assign product_url = product.url | within: collection
-                          endunless
-                          render 'card-product8', card_product: product, section_id: section.id, class: "hdt-pr-style8", sizes: sizes, image_ratio: section.settings.image_ratio, color_list: color_list, size_list: size_list, product_url: product_url, btn_wishlist_code: btn_wishlist_code, show_vendor: section.settings.show_vendor
-                        endfor
-                      when '9'
-                        capture btn_wishlist_code
-                          if settings.wishlist_mode != '0'
-                            render 'btn-wishlist', class: 'hdt-card-product__btn-wishlist hdt-pr_btn', placement: 'right'
-                          endif
-                        endcapture
-                        for product in search_products_list
-                          unless settings.remove_collection_url
-                            assign product_url = product.url | within: collection
-                          endunless
-                          render 'card-product9', card_product: product, section_id: section.id, class: "hdt-pr-style9", sizes: sizes, image_ratio: section.settings.image_ratio, color_list: color_list, size_list: size_list, product_url: product_url, btn_wishlist_code: btn_wishlist_code, show_vendor: section.settings.show_vendor
-                        endfor
-                      when '10'
-                        capture btn_wishlist_code
-                          if settings.wishlist_mode != '0'
-                            render 'btn-wishlist', class: 'hdt-card-product__btn-wishlist hdt-pr_btn', placement: 'right'
-                          endif
-                        endcapture
-                        for product in search_products_list
-                          unless settings.remove_collection_url
-                            assign product_url = product.url | within: collection
-                          endunless
-                          render 'card-product10', card_product: product, section_id: section.id, class: "hdt-pr-style10", sizes: sizes, image_ratio: section.settings.image_ratio, color_list: color_list, size_list: size_list, product_url: product_url, btn_wishlist_code: btn_wishlist_code, show_vendor: section.settings.show_vendor
-                        endfor
-                    endcase
+                    for product in search_products_list
+                      unless settings.remove_collection_url
+                        assign product_url = product.url | within: collection
+                      endunless
+                      echo '<div class="hdt-col-item">'
+                      render 'zarnur-product-card', card_product: product, section_id: section.id, show_discount: true, card_radius: 12
+                      echo '</div>'
+                    endfor
                   endif
                   -%}
                 {%- endif -%}

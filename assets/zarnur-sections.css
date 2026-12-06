@@ -169,6 +169,7 @@
   font-size: 1.4rem;
   font-weight: 500;
   line-height: 1.4;
+  min-block-size: calc(1.4em * 2);
   color: var(--z-ink);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -192,6 +193,7 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 6px;
+  min-block-size: 2.6rem;
   font-family: var(--z-font-ui);
   font-size: 1.5rem;
   line-height: 1.3;

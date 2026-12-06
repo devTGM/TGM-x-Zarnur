@@ -13,27 +13,32 @@
     --z-cols-mb: 1;
   }
 
+  #zarnur-testimonials-{{ section.id }}.zarnur-tm--empty {
+    display: none !important;
+  }
+
   #zarnur-testimonials-{{ section.id }} .zarnur-tm-card {
     display: flex;
     flex-direction: column;
     block-size: 100%;
     background-color: var(--ztm-card-bg);
     border: 1px solid var(--ztm-card-border);
-    border-radius: 14px;
+    border-radius: 12px;
     overflow: hidden;
-    box-shadow: var(--z-shadow-soft, 0 3px 12px rgb(9 29 73 / 0.05));
+    box-shadow: var(--z-shadow-soft, 0 2px 10px rgb(9 29 73 / 0.05));
     font-family: var(--z-font-ui, 'Poppins', sans-serif);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
   }
 
   #zarnur-testimonials-{{ section.id }} .zarnur-tm-card:hover {
-    box-shadow: var(--z-shadow-lift, 0 10px 26px rgb(9 29 73 / 0.09));
+    box-shadow: var(--z-shadow-lift, 0 12px 28px rgb(9 29 73 / 0.1));
   }
 
   #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__media {
     position: relative;
+    display: block;
     inline-size: 100%;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 3 / 4;
     background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f3ede4 100%);
     overflow: hidden;
   }
@@ -44,28 +49,21 @@
     block-size: 100%;
     object-fit: cover;
     object-position: center 20%;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: 100%;
-    block-size: 100%;
-    background: linear-gradient(135deg, #091d49 0%, #1d356b 65%, #b28b35 100%);
-    color: #f5d98e;
-    font-size: 2.8rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card:hover .zarnur-tm-card__media img {
+    transform: scale(1.03);
   }
 
   #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__cat {
     position: absolute;
     inset-block-end: 10px;
     inset-inline-start: 10px;
+    z-index: 2;
     padding: 4px 11px;
     border-radius: 999px;
-    background-color: rgb(255 255 255 / 0.92);
+    background-color: rgb(255 255 255 / 0.94);
     backdrop-filter: blur(8px);
     border: 1px solid rgb(178 139 53 / 0.28);
     color: #091d49;
@@ -101,6 +99,26 @@
     line-height: 1.6;
     flex: 1 1 auto;
     text-wrap: pretty;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    line-clamp: 4;
+    overflow: hidden;
+  }
+
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__product {
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: #7c6734;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__product:hover {
+    text-decoration: underline;
+    color: #091d49;
   }
 
   #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__footer {
@@ -127,6 +145,22 @@
     white-space: nowrap;
   }
 
+  /* Off-screen mount so Judge.me Core hydrates genuine category reviews */
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-jdgm-source {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    clip-path: inset(50%);
+  }
+
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card[data-tm-pending="true"] .zarnur-tm-card__quote,
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card[data-tm-pending="true"] .zarnur-tm-card__footer {
+    opacity: 0.35;
+  }
+
   @media (max-width: 749px) {
     #zarnur-testimonials-{{ section.id }} {
       padding-block: {{ section.settings.pad_y_mobile }}px;
@@ -141,7 +175,7 @@
   id="zarnur-testimonials-{{ section.id }}"
   class="zarnur-carousel"
   aria-roledescription="carousel"
-  aria-label="{{ section.settings.heading | default: 'Customer testimonials' | escape }}"
+  aria-label="{{ section.settings.heading | default: 'Customer reviews' | escape }}"
 >
   <div class="zarnur-section-container">
     {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
@@ -179,50 +213,121 @@
         </button>
       </div>
 
-      <div class="zarnur-carousel__track" tabindex="0" role="group" aria-label="Customer reviews" data-carousel-track>
+      <div class="zarnur-carousel__track" tabindex="0" role="group" aria-label="Verified customer reviews" data-carousel-track>
+        {%- assign current_pid = product.id | default: 0 -%}
         {%- for block in section.blocks -%}
           {%- liquid
+            assign target_prod = block.settings.product
+            if target_prod == blank and block.settings.collection != blank
+              assign fallback_prod = nil
+              for p in block.settings.collection.products limit: 24
+                if fallback_prod == blank and p.featured_image != blank
+                  assign fallback_prod = p
+                endif
+                assign p_cnt = p.metafields.reviews.rating_count.value | default: 0 | plus: 0
+                assign p_badge = p.metafields.judgeme.badge | default: ''
+                assign has_revs = false
+                if p_cnt > 0
+                  assign has_revs = true
+                elsif p_badge != blank
+                  unless p_badge contains "data-number-of-reviews='0'" or p_badge contains 'data-number-of-reviews="0"'
+                    if p_badge contains 'data-number-of-reviews='
+                      assign has_revs = true
+                    endif
+                  endunless
+                endif
+                if has_revs and p.id != current_pid
+                  assign target_prod = p
+                  break
+                endif
+              endfor
+              if target_prod == blank
+                for p in block.settings.collection.products limit: 24
+                  assign p_cnt = p.metafields.reviews.rating_count.value | default: 0 | plus: 0
+                  if p_cnt > 0
+                    assign target_prod = p
+                    break
+                  endif
+                endfor
+              endif
+              if target_prod == blank
+                assign target_prod = fallback_prod
+              endif
+            endif
+
             assign review_img = block.settings.image
-            if review_img == blank and block.settings.product != blank
-              assign review_img = block.settings.product.featured_image
+            if review_img == blank and target_prod != blank
+              assign review_img = target_prod.featured_image
             endif
             if review_img == blank and block.settings.collection != blank
-              assign review_img = block.settings.collection.products.first.featured_image | default: block.settings.collection.featured_image
+              assign review_img = block.settings.collection.featured_image
+            endif
+
+            assign has_manual_quote = false
+            if block.settings.quote != blank and block.settings.author != blank
+              assign has_manual_quote = true
             endif
           -%}
-          <div class="zarnur-carousel__slide" role="group" aria-roledescription="slide" {{ block.shopify_attributes }}>
-            <article class="zarnur-tm-card">
-              <div class="zarnur-tm-card__media">
+          <div class="zarnur-carousel__slide" role="group" aria-roledescription="slide" {{ block.shopify_attributes }} data-tm-slide>
+            <article class="zarnur-tm-card" data-tm-card{% unless has_manual_quote %} data-tm-pending="true"{% endunless %}>
+              <a
+                href="{{ target_prod.url | default: block.settings.collection.url | default: routes.all_products_collection_url }}"
+                class="zarnur-tm-card__media"
+                aria-label="{{ block.settings.category | default: target_prod.title | escape }}"
+              >
                 {%- if review_img != blank -%}
-                  {%- assign tm_alt = block.settings.category | default: block.settings.author | escape -%}
-                  {{ review_img | image_url: width: 720 | image_tag: loading: 'lazy', widths: '320, 480, 720', sizes: '(max-width: 749px) 82vw, 25vw', alt: tm_alt }}
-                {%- else -%}
-                  <div class="zarnur-tm-card__placeholder" aria-hidden="true">
-                    {{ block.settings.author | slice: 0, 1 | upcase | default: 'Z' }}
-                  </div>
+                  {%- assign tm_alt = block.settings.category | default: target_prod.title | escape -%}
+                  {{ review_img | image_url: width: 720 | image_tag: loading: 'lazy', widths: '320, 480, 720', sizes: '(max-width: 749px) 82vw, 25vw', alt: tm_alt, data-tm-img: '' }}
                 {%- endif -%}
                 {%- if block.settings.category != blank -%}
                   <span class="zarnur-tm-card__cat">{{ block.settings.category | escape }}</span>
                 {%- endif -%}
-              </div>
+              </a>
 
               <div class="zarnur-tm-card__body">
-                <div class="zarnur-tm-card__stars" aria-label="{{ block.settings.rating }} out of 5 stars">
+                <div class="zarnur-tm-card__stars" data-tm-stars aria-label="{{ block.settings.rating }} out of 5 stars">
                   {%- assign star_count = block.settings.rating | round -%}
                   {%- for s in (1..5) -%}
                     <span aria-hidden="true">{% if s <= star_count %}★{% else %}☆{% endif %}</span>
                   {%- endfor -%}
                 </div>
 
-                {%- if block.settings.quote != blank -%}
-                  <p class="zarnur-tm-card__quote">"{{ block.settings.quote | escape }}"</p>
+                <p class="zarnur-tm-card__quote" data-tm-quote>
+                  {%- if has_manual_quote -%}
+                    "{{ block.settings.quote | escape }}"
+                  {%- else -%}
+                    Loading verified customer review...
+                  {%- endif -%}
+                </p>
+
+                {%- if target_prod != blank -%}
+                  <a href="{{ target_prod.url }}" class="zarnur-tm-card__product">
+                    Reviewed: {{ target_prod.title | escape }}
+                  </a>
                 {%- endif -%}
 
                 <div class="zarnur-tm-card__footer">
-                  <p class="zarnur-tm-card__author">{{ block.settings.author | escape }}</p>
-                  <span class="zarnur-tm-card__verified">✓ Verified Buyer</span>
+                  <p class="zarnur-tm-card__author" data-tm-author>
+                    {%- if has_manual_quote -%}{{ block.settings.author | escape }}{%- endif -%}
+                  </p>
+                  <span class="zarnur-tm-card__verified" data-tm-verified>✓ Verified Review</span>
                 </div>
               </div>
+
+              {%- if target_prod != blank -%}
+                <div class="zarnur-tm-jdgm-source" data-jdgm-pid="{{ target_prod.id }}" aria-hidden="true">
+                  {%- if target_prod.metafields.judgeme.widget != blank -%}
+                    {{ target_prod.metafields.judgeme.widget }}
+                  {%- else -%}
+                    <div
+                      class="jdgm-widget jdgm-review-widget"
+                      data-id="{{ target_prod.id }}"
+                      data-product-title="{{ target_prod.title | escape }}"
+                      data-from-snippet="true"
+                    ></div>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
             </article>
           </div>
         {%- endfor -%}
@@ -236,34 +341,153 @@
     var root = document.getElementById('zarnur-testimonials-{{ section.id }}');
     if (!root) return;
     var track = root.querySelector('[data-carousel-track]');
+    var navWrap = root.querySelector('[data-carousel-nav]');
     var prevBtn = root.querySelector('[data-carousel-prev]');
     var nextBtn = root.querySelector('[data-carousel-next]');
-    if (!track || !prevBtn || !nextBtn) return;
 
     function stepWidth() {
-      var firstSlide = track.querySelector('.zarnur-carousel__slide');
-      return firstSlide ? firstSlide.getBoundingClientRect().width + 18 : track.clientWidth * 0.75;
+      var firstSlide = track ? track.querySelector('.zarnur-carousel__slide') : null;
+      return firstSlide ? firstSlide.getBoundingClientRect().width + 20 : 320;
     }
 
-    var navWrap = root.querySelector('[data-carousel-nav]');
     function updateButtons() {
+      if (!track || !prevBtn || !nextBtn) return;
       var maxScroll = track.scrollWidth - track.clientWidth - 2;
       if (navWrap) navWrap.hidden = maxScroll <= 2;
       prevBtn.disabled = track.scrollLeft <= 2;
       nextBtn.disabled = track.scrollLeft >= maxScroll;
     }
 
-    prevBtn.addEventListener('click', function () {
-      track.scrollBy({ left: -stepWidth(), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (track && prevBtn && nextBtn) {
+      prevBtn.addEventListener('click', function () {
+        track.scrollBy({ left: -stepWidth(), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
+      nextBtn.addEventListener('click', function () {
+        track.scrollBy({ left: stepWidth(), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
+      track.addEventListener('scroll', updateButtons, { passive: true });
+      window.addEventListener('resize', updateButtons, { passive: true });
+      updateButtons();
+    }
+
+    function hydrateCardFromJdgm(slide) {
+      var card = slide.querySelector('[data-tm-card]');
+      var source = slide.querySelector('[data-jdgm-pid]');
+      if (!card || !source) return false;
+
+      var reviews = Array.prototype.slice.call(source.querySelectorAll('.jdgm-rev'));
+      if (!reviews.length) return false;
+
+      // Prefer a genuine review with a customer photo, else 4-5 star review with body text
+      var picked = reviews.find(function (r) {
+        return r.querySelector('.jdgm-rev__pic-img') && (r.querySelector('.jdgm-rev__body') || '').textContent;
+      });
+      if (!picked) {
+        picked = reviews.find(function (r) {
+          var bodyEl = r.querySelector('.jdgm-rev__body');
+          var ratingEl = r.querySelector('.jdgm-rev__rating');
+          var score = ratingEl ? Number(ratingEl.getAttribute('data-score') || 5) : 5;
+          return bodyEl && bodyEl.textContent.trim().length > 10 && score >= 4;
+        }) || reviews[0];
+      }
+
+      var authorEl = picked.querySelector('.jdgm-rev__author');
+      var bodyEl = picked.querySelector('.jdgm-rev__body');
+      var titleEl = picked.querySelector('.jdgm-rev__title');
+      var ratingEl = picked.querySelector('.jdgm-rev__rating');
+      var picEl = picked.querySelector('.jdgm-rev__pic-img');
+      var buyerBadge = picked.getAttribute('data-verified-buyer') === 'true' || picked.querySelector('.jdgm-rev__buyer-badge');
+
+      var authorText = authorEl ? authorEl.textContent.trim() : '';
+      var bodyText = bodyEl ? bodyEl.textContent.trim() : '';
+      if (!bodyText && titleEl) bodyText = titleEl.textContent.trim();
+      if (!bodyText) return false;
+
+      var quoteTarget = card.querySelector('[data-tm-quote]');
+      var authorTarget = card.querySelector('[data-tm-author]');
+      var starsTarget = card.querySelector('[data-tm-stars]');
+      var verifiedTarget = card.querySelector('[data-tm-verified]');
+      var imgTarget = card.querySelector('[data-tm-img]');
+
+      if (quoteTarget) quoteTarget.textContent = '\u201C' + bodyText + '\u201D';
+      if (authorTarget && authorText) authorTarget.textContent = authorText;
+      if (verifiedTarget) verifiedTarget.textContent = buyerBadge ? '\u2713 Verified Buyer' : '\u2713 Verified Review';
+
+      if (starsTarget && ratingEl) {
+        var score = Math.max(1, Math.min(5, Math.round(Number(ratingEl.getAttribute('data-score') || 5))));
+        starsTarget.setAttribute('aria-label', score + ' out of 5 stars');
+        starsTarget.innerHTML = '';
+        for (var i = 1; i <= 5; i++) {
+          var sp = document.createElement('span');
+          sp.setAttribute('aria-hidden', 'true');
+          sp.textContent = i <= score ? '\u2605' : '\u2606';
+          starsTarget.appendChild(sp);
+        }
+      }
+
+      if (picEl && imgTarget) {
+        var picUrl = picEl.getAttribute('data-src') || picEl.getAttribute('src');
+        if (picUrl) imgTarget.setAttribute('src', picUrl);
+      }
+
+      card.removeAttribute('data-tm-pending');
+      return true;
+    }
+
+    var slides = Array.prototype.slice.call(root.querySelectorAll('[data-tm-slide]'));
+    function syncAll() {
+      slides.forEach(function (slide) {
+        hydrateCardFromJdgm(slide);
+      });
+      updateButtons();
+    }
+
+    slides.forEach(function (slide) {
+      var source = slide.querySelector('[data-jdgm-pid]');
+      if (!source || !window.MutationObserver) return;
+      var obs = new MutationObserver(function () {
+        if (hydrateCardFromJdgm(slide)) {
+          obs.disconnect();
+          updateButtons();
+        }
+      });
+      obs.observe(source, { childList: true, subtree: true });
     });
 
-    nextBtn.addEventListener('click', function () {
-      track.scrollBy({ left: stepWidth(), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    });
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', syncAll);
+    } else {
+      syncAll();
+    }
 
-    track.addEventListener('scroll', updateButtons, { passive: true });
-    window.addEventListener('resize', updateButtons, { passive: true });
-    updateButtons();
+    var jdgmTries = 0;
+    var jdgmPoll = setInterval(function () {
+      jdgmTries += 1;
+      if (window.jdgm && typeof window.jdgm.renderWidgets === 'function') {
+        try { window.jdgm.renderWidgets(); } catch (e) {}
+      }
+      var resolved = 0;
+      slides.forEach(function (slide) {
+        if (hydrateCardFromJdgm(slide) || !slide.querySelector('[data-tm-pending]')) resolved += 1;
+      });
+      if (resolved === slides.length || jdgmTries >= 16) {
+        clearInterval(jdgmPoll);
+        // Hide any slide that still has zero genuine reviews so no empty/fake card shows
+        var visibleCount = 0;
+        slides.forEach(function (slide) {
+          var card = slide.querySelector('[data-tm-card]');
+          if (card && card.hasAttribute('data-tm-pending')) {
+            slide.hidden = true;
+          } else {
+            visibleCount += 1;
+          }
+        });
+        if (visibleCount === 0) {
+          root.classList.add('zarnur-tm--empty');
+        }
+        updateButtons();
+      }
+    }, 500);
   })();
 </script>
 
@@ -285,7 +509,7 @@
       "type": "text",
       "id": "subheading",
       "label": "Subheading",
-      "default": "50,000+ happy customers across necklaces, earrings, bangles & rings"
+      "default": "Genuine verified reviews from Zarnur customers across categories"
     },
     {
       "type": "range",
@@ -350,22 +574,22 @@
   "blocks": [
     {
       "type": "testimonial",
-      "name": "Customer testimonial",
+      "name": "Category review card",
       "settings": [
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Customer / product photo"
+          "label": "Custom photo (optional)"
         },
         {
           "type": "product",
           "id": "product",
-          "label": "Fallback product photo (if no image uploaded)"
+          "label": "Specific reviewed product (optional — auto-picks reviewed item from collection if empty)"
         },
         {
           "type": "collection",
           "id": "collection",
-          "label": "Category collection fallback photo"
+          "label": "Category collection (auto-loads genuine Judge.me review)"
         },
         {
           "type": "text",
@@ -376,7 +600,7 @@
         {
           "type": "range",
           "id": "rating",
-          "label": "Rating",
+          "label": "Fallback rating (only used with custom review)",
           "min": 1,
           "max": 5,
           "step": 1,
@@ -385,14 +609,12 @@
         {
           "type": "textarea",
           "id": "quote",
-          "label": "Review text",
-          "default": "The finish and stonework look so regal in person. Received so many compliments at the wedding!"
+          "label": "Custom review override (leave blank to auto-load genuine Judge.me review)"
         },
         {
           "type": "text",
           "id": "author",
-          "label": "Customer name",
-          "default": "Ananya Sharma"
+          "label": "Custom reviewer name (leave blank to auto-load from Judge.me)"
         }
       ]
     }
@@ -404,37 +626,25 @@
         {
           "type": "testimonial",
           "settings": {
-            "category": "Necklace Sets",
-            "rating": 5,
-            "quote": "The bridal choker looks even prettier in person than in the photos. Lightweight and gorgeous polish!",
-            "author": "Ananya Sharma"
+            "category": "Necklace Sets"
           }
         },
         {
           "type": "testimonial",
           "settings": {
-            "category": "Earrings",
-            "rating": 5,
-            "quote": "Wore these statement jhumkas for 8 hours straight with zero discomfort. Packaging was super safe too.",
-            "author": "Priya Nair"
+            "category": "Earrings"
           }
         },
         {
           "type": "testimonial",
           "settings": {
-            "category": "Bangles & Bracelets",
-            "rating": 5,
-            "quote": "The zirconia detailing shines effortlessly. Ordered with COD and delivery arrived right on time.",
-            "author": "Meera Kapoor"
+            "category": "Bangles & Bracelets"
           }
         },
         {
           "type": "testimonial",
           "settings": {
-            "category": "Rings",
-            "rating": 5,
-            "quote": "Perfect gifting choice! My sister loved the ring and the anti-tarnish finish feels truly premium.",
-            "author": "Riya Verma"
+            "category": "Rings"
           }
         }
       ]
