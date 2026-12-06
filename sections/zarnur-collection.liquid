@@ -1,0 +1,681 @@
+<!-- sections/zarnur-collection.liquid -->
+{{ 'zarnur-sections.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  #zarnur-collection-{{ section.id }} {
+    --zc-navy: #091d49;
+    --zc-gold: #b28b35;
+    --zc-border: #e6e0d4;
+    --zc-bg: {{ section.settings.bg_color }};
+    --zarnur-btn-bg: {{ section.settings.btn_bg }};
+    --zarnur-btn-text: {{ section.settings.btn_text }};
+    --zarnur-btn-border: {{ section.settings.btn_border }};
+    --zarnur-btn-hover-bg: {{ section.settings.btn_hover_bg }};
+    --zarnur-btn-hover-text: {{ section.settings.btn_hover_text }};
+    background-color: var(--zc-bg);
+    padding-block: 28px 56px;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-container {
+    inline-size: min(1400px, calc(100% - 32px));
+    margin-inline: auto;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-header {
+    text-align: center;
+    margin-block: 8px 28px;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-title {
+    margin: 0;
+    font-size: clamp(26px, 2.8vw, 36px);
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--zc-navy);
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-description {
+    max-inline-size: 720px;
+    margin: 10px auto 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #555555;
+  }
+
+  /* Horizontal Filter & Sort Bar */
+  #zarnur-collection-{{ section.id }} .zc-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-block-end: 18px;
+    border-block-end: 1px solid var(--zc-border);
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-filters-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-filter-pill {
+    position: relative;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-filter-pill > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--zc-border);
+    background-color: #ffffff;
+    color: var(--zc-navy);
+    font-size: 14px;
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-filter-pill > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-filter-pill[open] > summary {
+    border-color: var(--zc-navy);
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 18px;
+    block-size: 18px;
+    padding-inline: 5px;
+    border-radius: 999px;
+    background-color: var(--zc-navy);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-filter-dropdown {
+    position: absolute;
+    inset-block-start: calc(100% + 6px);
+    inset-inline-start: 0;
+    z-index: 25;
+    min-inline-size: 240px;
+    max-inline-size: 300px;
+    max-block-size: 320px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid var(--zc-border);
+    background-color: #ffffff;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 0.12);
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-filter-options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-filter-option label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: #222222;
+    cursor: pointer;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-filter-option input[type="checkbox"]:disabled + span {
+    opacity: 0.45;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-price-inputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-block-end: 10px;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-price-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: #555555;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-price-field input {
+    inline-size: 100%;
+    block-size: 36px;
+    padding-inline: 8px;
+    border-radius: 5px;
+    border: 1px solid #d5cfc5;
+    font-size: 13px;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-price-apply {
+    inline-size: 100%;
+    block-size: 34px;
+    border-radius: 6px;
+    border: 0;
+    background-color: var(--zc-navy);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Sort */
+  #zarnur-collection-{{ section.id }} .zc-sort-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-sort-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #444444;
+    white-space: nowrap;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-sort-select {
+    min-block-size: 38px;
+    padding: 6px 28px 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--zc-border);
+    background-color: #ffffff;
+    color: var(--zc-navy);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  /* Sub-bar: count + active chips */
+  #zarnur-collection-{{ section.id }} .zc-subbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-block: 14px 20px;
+    font-size: 13.5px;
+    color: #555555;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-active-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: #faf5eb;
+    border: 1px solid var(--zc-border);
+    color: var(--zc-navy);
+    font-size: 12.5px;
+    text-decoration: none;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-clear-all {
+    color: var(--zc-navy);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  /* Product Grid */
+  #zarnur-collection-{{ section.id }} .zc-grid {
+    display: grid;
+    grid-template-columns: repeat({{ section.settings.cols_desktop }}, minmax(0, 1fr));
+    gap: 24px 18px;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-grid.is-loading {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-empty {
+    padding-block: 56px;
+    text-align: center;
+    color: #555555;
+  }
+
+  /* Pagination */
+  #zarnur-collection-{{ section.id }} .zc-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-start: 36px;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 38px;
+    block-size: 38px;
+    padding-inline: 12px;
+    border-radius: 6px;
+    border: 1px solid var(--zc-border);
+    background-color: #ffffff;
+    color: var(--zc-navy);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  #zarnur-collection-{{ section.id }} .zc-page-link.is-current {
+    background-color: var(--zc-navy);
+    border-color: var(--zc-navy);
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  @media (max-width: 1199px) {
+    #zarnur-collection-{{ section.id }} .zc-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 989px) {
+    #zarnur-collection-{{ section.id }} .zc-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 749px) {
+    #zarnur-collection-{{ section.id }} .zc-container {
+      inline-size: calc(100% - 24px);
+    }
+    #zarnur-collection-{{ section.id }} .zc-toolbar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    #zarnur-collection-{{ section.id }} .zc-sort-wrap {
+      justify-content: space-between;
+    }
+    #zarnur-collection-{{ section.id }} .zc-grid {
+      grid-template-columns: repeat({{ section.settings.cols_mobile }}, minmax(0, 1fr));
+      gap: 18px 12px;
+    }
+  }
+{%- endstyle -%}
+
+<section id="zarnur-collection-{{ section.id }}" class="zarnur-collection" data-section-id="{{ section.id }}">
+  <div class="zc-container">
+    <header class="zc-header">
+      <h1 class="zc-title">{{ collection.title | escape }}</h1>
+      {%- if section.settings.show_description and collection.description != blank -%}
+        <div class="zc-description rte">{{ collection.description }}</div>
+      {%- endif -%}
+    </header>
+
+    {%- paginate collection.products by section.settings.products_per_page -%}
+      <form id="zarnur-collection-form-{{ section.id }}" method="GET" action="{{ collection.url }}" data-zc-form>
+        <div class="zc-toolbar">
+          {%- if section.settings.enable_filtering -%}
+            <div class="zc-filters-list">
+              {%- for filter in collection.filters -%}
+                <details class="zc-filter-pill" data-zc-filter-pill>
+                  <summary>
+                    <span>{{ filter.label | escape }}</span>
+                    {%- if filter.active_values.size > 0 -%}
+                      <span class="zc-filter-count">{{ filter.active_values.size }}</span>
+                    {%- elsif filter.type == 'price_range' -%}
+                      {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+                        <span class="zc-filter-count">1</span>
+                      {%- endif -%}
+                    {%- endif -%}
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </summary>
+                  <div class="zc-filter-dropdown">
+                    {%- case filter.type -%}
+                      {%- when 'boolean' or 'list' -%}
+                        <ul class="zc-filter-options">
+                          {%- for value in filter.values -%}
+                            <li class="zc-filter-option">
+                              <label>
+                                <input
+                                  type="checkbox"
+                                  name="{{ value.param_name }}"
+                                  value="{{ value.value | escape }}"
+                                  {% if value.active %}checked{% endif %}
+                                  {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                                  data-zc-input
+                                >
+                                <span>{{ value.label | escape }} ({{ value.count }})</span>
+                              </label>
+                            </li>
+                          {%- endfor -%}
+                        </ul>
+                      {%- when 'price_range' -%}
+                        {%- assign range_max_major = filter.range_max | divided_by: 100.0 | ceil -%}
+                        <div class="zc-price-inputs">
+                          <label class="zc-price-field">
+                            <span>Min ({{ cart.currency.symbol }})</span>
+                            <input
+                              type="number"
+                              inputmode="numeric"
+                              name="{{ filter.min_value.param_name }}"
+                              min="0"
+                              max="{{ range_max_major }}"
+                              placeholder="0"
+                              {% if filter.min_value.value %}value="{{ filter.min_value.value | divided_by: 100.0 | floor }}"{% endif %}
+                            >
+                          </label>
+                          <label class="zc-price-field">
+                            <span>Max ({{ cart.currency.symbol }})</span>
+                            <input
+                              type="number"
+                              inputmode="numeric"
+                              name="{{ filter.max_value.param_name }}"
+                              min="0"
+                              max="{{ range_max_major }}"
+                              placeholder="{{ range_max_major }}"
+                              {% if filter.max_value.value %}value="{{ filter.max_value.value | divided_by: 100.0 | ceil }}"{% endif %}
+                            >
+                          </label>
+                        </div>
+                        <button type="submit" class="zc-price-apply">Apply Price</button>
+                    {%- endcase -%}
+                  </div>
+                </details>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+
+          {%- if section.settings.enable_sorting -%}
+            {%- assign sort_by = collection.sort_by | default: collection.default_sort_by -%}
+            <div class="zc-sort-wrap">
+              <label for="zc-sort-{{ section.id }}" class="zc-sort-label">Sort by</label>
+              <select id="zc-sort-{{ section.id }}" name="sort_by" class="zc-sort-select" data-zc-input>
+                {%- for option in collection.sort_options -%}
+                  <option value="{{ option.value | escape }}" {% if option.value == sort_by %}selected{% endif %}>
+                    {{ option.name | escape }}
+                  </option>
+                {%- endfor -%}
+              </select>
+            </div>
+          {%- endif -%}
+        </div>
+
+        <div class="zc-subbar">
+          <span data-zc-count>{{ paginate.items }} {{ paginate.items | pluralize: 'product', 'products' }}</span>
+
+          {%- assign has_active_filters = false -%}
+          {%- for filter in collection.filters -%}
+            {%- if filter.active_values.size > 0 or filter.min_value.value != nil or filter.max_value.value != nil -%}
+              {%- assign has_active_filters = true -%}
+              {%- break -%}
+            {%- endif -%}
+          {%- endfor -%}
+
+          {%- if has_active_filters -%}
+            <div class="zc-active-chips">
+              {%- for filter in collection.filters -%}
+                {%- if filter.type == 'price_range' -%}
+                  {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+                    <a href="{{ filter.url_to_remove }}" class="zc-chip" data-zc-link>
+                      <span>{{ filter.min_value.value | default: 0 | money }} – {{ filter.max_value.value | default: filter.range_max | money }}</span>
+                      <span aria-hidden="true">&times;</span>
+                    </a>
+                  {%- endif -%}
+                {%- else -%}
+                  {%- for value in filter.active_values -%}
+                    <a href="{{ value.url_to_remove }}" class="zc-chip" data-zc-link>
+                      <span>{{ value.label | escape }}</span>
+                      <span aria-hidden="true">&times;</span>
+                    </a>
+                  {%- endfor -%}
+                {%- endif -%}
+              {%- endfor -%}
+              <a href="{{ collection.url }}" class="zc-clear-all" data-zc-link>Clear filters</a>
+            </div>
+          {%- endif -%}
+        </div>
+      </form>
+
+      <div data-zc-results>
+        {%- if collection.products.size == 0 -%}
+          <div class="zc-empty">
+            <p>No products matched your selected filters.</p>
+            <a href="{{ collection.url }}" class="zc-clear-all" data-zc-link>Clear filters</a>
+          </div>
+        {%- else -%}
+          <div class="zc-grid" data-zc-grid>
+            {%- for prod in collection.products -%}
+              {%- render 'zarnur-product-card',
+                card_product: prod,
+                section_id: section.id,
+                show_discount: section.settings.show_discount,
+                card_radius: 6
+              -%}
+            {%- endfor -%}
+          </div>
+
+          {%- if paginate.pages > 1 -%}
+            <nav class="zc-pagination" aria-label="Pagination">
+              {%- if paginate.previous -%}
+                <a href="{{ paginate.previous.url }}" class="zc-page-link" data-zc-link>Previous</a>
+              {%- endif -%}
+              {%- for part in paginate.parts -%}
+                {%- if part.is_link -%}
+                  <a href="{{ part.url }}" class="zc-page-link" data-zc-link>{{ part.title }}</a>
+                {%- elsif part.title == paginate.current_page -%}
+                  <span class="zc-page-link is-current" aria-current="page">{{ part.title }}</span>
+                {%- else -%}
+                  <span class="zc-page-link">{{ part.title }}</span>
+                {%- endif -%}
+              {%- endfor -%}
+              {%- if paginate.next -%}
+                <a href="{{ paginate.next.url }}" class="zc-page-link" data-zc-link>Next</a>
+              {%- endif -%}
+            </nav>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+    {%- endpaginate -%}
+  </div>
+</section>
+
+<script>
+  (function () {
+    var sectionEl = document.getElementById('zarnur-collection-{{ section.id }}');
+    if (!sectionEl) return;
+    var sectionId = sectionEl.dataset.sectionId;
+
+    // Close filter dropdowns when clicking outside
+    document.addEventListener('click', function (e) {
+      sectionEl.querySelectorAll('[data-zc-filter-pill][open]').forEach(function (det) {
+        if (!det.contains(e.target)) det.open = false;
+      });
+    });
+
+    async function renderUrl(url) {
+      var grid = sectionEl.querySelector('[data-zc-grid]');
+      if (grid) grid.classList.add('is-loading');
+
+      try {
+        var fetchUrl = url + (url.indexOf('?') === -1 ? '?' : '&') + 'section_id=' + encodeURIComponent(sectionId);
+        var res = await fetch(fetchUrl);
+        if (!res.ok) throw new Error('Filter fetch failed');
+        var html = await res.text();
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var nextSection = doc.getElementById('zarnur-collection-{{ section.id }}');
+        if (nextSection) {
+          sectionEl.innerHTML = nextSection.innerHTML;
+          window.history.pushState({}, '', url);
+        } else {
+          window.location.href = url;
+        }
+      } catch (err) {
+        window.location.href = url;
+      }
+    }
+
+    function submitFormUrl() {
+      var form = sectionEl.querySelector('[data-zc-form]');
+      if (!form) return;
+      var formData = new FormData(form);
+      var params = new URLSearchParams();
+      formData.forEach(function (val, key) {
+        if (String(val).trim() !== '') params.append(key, val);
+      });
+      var baseUrl = form.getAttribute('action').split('?')[0];
+      var qs = params.toString();
+      renderUrl(qs ? baseUrl + '?' + qs : baseUrl);
+    }
+
+    sectionEl.addEventListener('change', function (e) {
+      if (e.target.matches('[data-zc-input]')) {
+        submitFormUrl();
+      }
+    });
+
+    sectionEl.addEventListener('submit', function (e) {
+      if (e.target.matches('[data-zc-form]')) {
+        e.preventDefault();
+        submitFormUrl();
+      }
+    });
+
+    sectionEl.addEventListener('click', function (e) {
+      var link = e.target.closest('[data-zc-link]');
+      if (link && link.getAttribute('href')) {
+        e.preventDefault();
+        renderUrl(link.getAttribute('href'));
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Zarnur Collection Grid",
+  "class": "hdt-section zarnur-section-collection",
+  "enabled_on": {
+    "templates": ["collection"]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "Show collection description",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "label": "Enable horizontal filters",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sorting",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Products per page",
+      "min": 12,
+      "max": 48,
+      "step": 6,
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "cols_desktop",
+      "label": "Columns (desktop)",
+      "min": 4,
+      "max": 6,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "cols_mobile",
+      "label": "Columns (mobile)",
+      "min": 1,
+      "max": 2,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "checkbox",
+      "id": "show_discount",
+      "label": "Show % OFF badge",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "btn_bg",
+      "label": "Card button background",
+      "default": "#FAF5EB"
+    },
+    {
+      "type": "color",
+      "id": "btn_text",
+      "label": "Card button text",
+      "default": "#091D49"
+    },
+    {
+      "type": "color",
+      "id": "btn_border",
+      "label": "Card button border",
+      "default": "#E2D5BD"
+    },
+    {
+      "type": "color",
+      "id": "btn_hover_bg",
+      "label": "Card button hover background",
+      "default": "#091D49"
+    },
+    {
+      "type": "color",
+      "id": "btn_hover_text",
+      "label": "Card button hover text",
+      "default": "#FFFFFF"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Zarnur Collection Grid"
+    }
+  ]
+}
+{% endschema %}

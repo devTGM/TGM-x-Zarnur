@@ -1,0 +1,375 @@
+<!-- sections/zarnur-ticker.liquid -->
+{%- style -%}
+  .zarnur-ticker {
+    --zt-bg: {{ section.settings.bg_color }};
+    --zt-text: {{ section.settings.text_color }};
+    --zt-accent: {{ section.settings.accent_color }};
+    --zt-border: {{ section.settings.border_color }};
+    --zt-speed: {{ section.settings.speed }}s;
+    position: relative;
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: {{ section.settings.height }}px;
+    background-color: var(--zt-bg);
+    color: var(--zt-text);
+    border-block-end: 1px solid var(--zt-border);
+    overflow: hidden;
+    font-size: {{ section.settings.font_size }}px;
+  }
+
+  .zarnur-ticker__viewport {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    padding-block: 8px;
+  }
+
+  .zarnur-ticker__track {
+    display: flex;
+    align-items: center;
+    inline-size: max-content;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .zarnur-ticker__track {
+      animation: zarnur-ticker-scroll var(--zt-speed) linear infinite;
+    }
+    .zarnur-ticker[data-paused="true"] .zarnur-ticker__track,
+    .zarnur-ticker:hover .zarnur-ticker__track,
+    .zarnur-ticker:focus-within .zarnur-ticker__track {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .zarnur-ticker__viewport {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .zarnur-ticker__viewport::-webkit-scrollbar {
+      display: none;
+    }
+    .zarnur-ticker__group[aria-hidden="true"] {
+      display: none;
+    }
+    .zarnur-ticker__pause {
+      display: none;
+    }
+  }
+
+  .zarnur-ticker__group {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 28px;
+    padding-inline: 14px;
+  }
+
+  .zarnur-ticker__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    letter-spacing: 0.4px;
+    line-height: 1.25;
+  }
+
+  .zarnur-ticker__item a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .zarnur-ticker__item a:hover {
+    text-decoration: underline;
+  }
+
+  .zarnur-ticker__highlight {
+    color: var(--zt-accent);
+    font-weight: 700;
+  }
+
+  .zarnur-ticker__sep {
+    color: var(--zt-accent);
+    font-size: 0.9em;
+    flex-shrink: 0;
+    opacity: 0.9;
+  }
+
+  .zarnur-ticker__pause {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 32px;
+    block-size: 32px;
+    margin-inline-end: 8px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--zt-text);
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity 0.2s ease, background-color 0.2s ease;
+  }
+
+  .zarnur-ticker__pause:hover,
+  .zarnur-ticker__pause:focus-visible {
+    opacity: 1;
+    background-color: rgb(255 255 255 / 0.12);
+    outline: 2px solid var(--zt-accent);
+    outline-offset: -2px;
+  }
+
+  @keyframes zarnur-ticker-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  @media (max-width: 767px) {
+    .zarnur-ticker {
+      font-size: {{ section.settings.font_size_mobile }}px;
+    }
+    .zarnur-ticker__group {
+      gap: 18px;
+      padding-inline: 10px;
+    }
+  }
+{%- endstyle -%}
+
+<section
+  id="zarnur-ticker-{{ section.id }}"
+  class="zarnur-ticker"
+  aria-label="{{ section.settings.aria_label | escape }}"
+  data-paused="false"
+>
+  <div class="zarnur-ticker__viewport">
+    <div class="zarnur-ticker__track">
+      {%- for copy in (1..2) -%}
+        <div class="zarnur-ticker__group"{% if copy == 2 %} aria-hidden="true"{% endif %}>
+          {%- for block in section.blocks -%}
+            <div class="zarnur-ticker__item"{% if copy == 1 %} {{ block.shopify_attributes }}{% endif %}>
+              {%- if block.settings.link != blank -%}
+                <a href="{{ block.settings.link }}"{% if copy == 2 %} tabindex="-1"{% endif %}>
+                  {%- if block.settings.highlight != blank -%}
+                    <span class="zarnur-ticker__highlight">{{ block.settings.highlight | escape }}</span>
+                  {%- endif -%}
+                  {%- if block.settings.text != blank -%}
+                    <span>{{ block.settings.text | escape }}</span>
+                  {%- endif -%}
+                </a>
+              {%- else -%}
+                {%- if block.settings.highlight != blank -%}
+                  <span class="zarnur-ticker__highlight">{{ block.settings.highlight | escape }}</span>
+                {%- endif -%}
+                {%- if block.settings.text != blank -%}
+                  <span>{{ block.settings.text | escape }}</span>
+                {%- endif -%}
+              {%- endif -%}
+            </div>
+            <span class="zarnur-ticker__sep" aria-hidden="true">✦</span>
+          {%- endfor -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+  {%- if section.settings.show_pause_btn -%}
+    <button
+      type="button"
+      class="zarnur-ticker__pause"
+      aria-label="Pause announcements"
+      data-ticker-toggle
+    >
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true" data-icon-pause>
+        <rect x="2" y="1.5" width="2.8" height="9" rx="0.8"></rect>
+        <rect x="7.2" y="1.5" width="2.8" height="9" rx="0.8"></rect>
+      </svg>
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true" data-icon-play hidden>
+        <path d="M3 1.8v8.4l7-4.2-7-4.2z"></path>
+      </svg>
+    </button>
+  {%- endif -%}
+</section>
+
+<script>
+  (function () {
+    var root = document.getElementById('zarnur-ticker-{{ section.id }}');
+    if (!root) return;
+    var btn = root.querySelector('[data-ticker-toggle]');
+    if (!btn) return;
+    var pauseIcon = btn.querySelector('[data-icon-pause]');
+    var playIcon = btn.querySelector('[data-icon-play]');
+    btn.addEventListener('click', function () {
+      var paused = root.dataset.paused === 'true';
+      root.dataset.paused = paused ? 'false' : 'true';
+      btn.setAttribute('aria-label', paused ? 'Pause announcements' : 'Play announcements');
+      if (pauseIcon && playIcon) {
+        pauseIcon.hidden = !paused;
+        playIcon.hidden = paused;
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Zarnur Top Ticker",
+  "class": "hdt-section-zarnur-ticker",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "aria_label",
+      "label": "Accessibility label",
+      "default": "Store offers and highlights"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#091D49"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Highlight & separator color",
+      "default": "#E4C477"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Bottom border color",
+      "default": "#B99A58"
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "label": "Min height",
+      "min": 28,
+      "max": 54,
+      "step": 2,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Font size (desktop)",
+      "min": 11,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "font_size_mobile",
+      "label": "Font size (mobile)",
+      "min": 10,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 11
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Scroll duration",
+      "min": 12,
+      "max": 45,
+      "step": 1,
+      "unit": "s",
+      "default": 24
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pause_btn",
+      "label": "Show pause/play button",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "ticker_item",
+      "name": "Ticker item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "highlight",
+          "label": "Bold highlight",
+          "default": "50K+ Satisfied Customers"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Across India"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link (optional)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Zarnur Top Ticker",
+      "blocks": [
+        {
+          "type": "ticker_item",
+          "settings": {
+            "highlight": "50K+ Satisfied Customers",
+            "text": "Trusted Pan-India"
+          }
+        },
+        {
+          "type": "ticker_item",
+          "settings": {
+            "highlight": "COD Available",
+            "text": "Pay on Delivery"
+          }
+        },
+        {
+          "type": "ticker_item",
+          "settings": {
+            "highlight": "₹300 OFF",
+            "text": "On Orders Above ₹1,999"
+          }
+        },
+        {
+          "type": "ticker_item",
+          "settings": {
+            "highlight": "₹600 OFF",
+            "text": "On Orders Above ₹2,999"
+          }
+        },
+        {
+          "type": "ticker_item",
+          "settings": {
+            "highlight": "₹1,000 OFF",
+            "text": "On Orders Above ₹5,000"
+          }
+        },
+        {
+          "type": "ticker_item",
+          "settings": {
+            "highlight": "Free Shipping",
+            "text": "On All Prepaid Orders"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

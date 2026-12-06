@@ -1,0 +1,420 @@
+<!-- sections/zarnur-testimonials.liquid -->
+{{ 'zarnur-sections.css' | asset_url | stylesheet_tag }}
+{%- style -%}
+  #zarnur-testimonials-{{ section.id }} {
+    background-color: {{ section.settings.bg_color }};
+    padding-block: {{ section.settings.pad_y }}px;
+    --zarnur-heading: {{ section.settings.heading_color }};
+    --ztm-card-bg: {{ section.settings.card_bg_color }};
+    --ztm-card-border: {{ section.settings.card_border_color }};
+    --ztm-star: {{ section.settings.star_color }};
+    --z-cols-dk: {{ section.settings.cols_desktop }};
+    --z-cols-tb: 2;
+    --z-cols-mb: 1;
+  }
+
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    background-color: var(--ztm-card-bg);
+    border: 1px solid var(--ztm-card-border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgb(0 0 0 / 0.05);
+  }
+
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__media {
+    position: relative;
+    inline-size: 100%;
+    aspect-ratio: 4 / 3;
+    background-color: #f3ede4;
+    overflow: hidden;
+  }
+
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__media img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: 100%;
+    background: linear-gradient(135deg, #091d49 0%, #1d356b 65%, #b28b35 100%);
+    color: #f5d98e;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__cat {
+    position: absolute;
+    inset-block-end: 10px;
+    inset-inline-start: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: rgb(255 255 255 / 0.94);
+    color: #091d49;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
+  }
+
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    padding: 16px;
+    gap: 10px;
+    text-align: left;
+  }
+
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__stars {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--ztm-star);
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__quote {
+    margin: 0;
+    color: #2b2b2b;
+    font-size: 14px;
+    line-height: 1.55;
+    flex: 1 1 auto;
+  }
+
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-block-start: 10px;
+    border-block-start: 1px solid var(--ztm-card-border);
+  }
+
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__author {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #091d49;
+  }
+
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__verified {
+    font-size: 11.5px;
+    color: #2e7d32;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 749px) {
+    #zarnur-testimonials-{{ section.id }} {
+      padding-block: {{ section.settings.pad_y_mobile }}px;
+    }
+    #zarnur-testimonials-{{ section.id }} .zarnur-carousel__slide {
+      flex: 0 0 82%;
+    }
+  }
+{%- endstyle -%}
+
+<section
+  id="zarnur-testimonials-{{ section.id }}"
+  class="zarnur-carousel"
+  aria-roledescription="carousel"
+  aria-label="{{ section.settings.heading | default: 'Customer testimonials' | escape }}"
+>
+  <div class="zarnur-section-container">
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+      <header class="zarnur-section-header">
+        {%- if section.settings.heading != blank -%}
+          <h2 class="zarnur-section-title">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <p class="zarnur-section-subtitle">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+      </header>
+    {%- endif -%}
+
+    <div class="zarnur-carousel__viewport">
+      <div class="zarnur-carousel__nav">
+        <button
+          type="button"
+          class="zarnur-carousel__arrow"
+          data-carousel-prev
+          aria-label="Previous testimonials"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="zarnur-carousel__arrow"
+          data-carousel-next
+          aria-label="Next testimonials"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div class="zarnur-carousel__track" tabindex="0" role="group" aria-label="Customer reviews" data-carousel-track>
+        {%- for block in section.blocks -%}
+          {%- assign review_img = block.settings.image -%}
+          {%- if review_img == blank and block.settings.product != blank -%}
+            {%- assign review_img = block.settings.product.featured_image -%}
+          {%- endif -%}
+          <div class="zarnur-carousel__slide" role="group" aria-roledescription="slide" {{ block.shopify_attributes }}>
+            <article class="zarnur-tm-card">
+              <div class="zarnur-tm-card__media">
+                {%- if review_img != blank -%}
+                  {%- assign tm_alt = block.settings.category | default: block.settings.author | escape -%}
+                  {{ review_img | image_url: width: 720 | image_tag: loading: 'lazy', widths: '320, 480, 720', sizes: '(max-width: 749px) 82vw, 25vw', alt: tm_alt }}
+                {%- else -%}
+                  <div class="zarnur-tm-card__placeholder" aria-hidden="true">
+                    {{ block.settings.author | slice: 0, 1 | upcase | default: 'Z' }}
+                  </div>
+                {%- endif -%}
+                {%- if block.settings.category != blank -%}
+                  <span class="zarnur-tm-card__cat">{{ block.settings.category | escape }}</span>
+                {%- endif -%}
+              </div>
+
+              <div class="zarnur-tm-card__body">
+                <div class="zarnur-tm-card__stars" aria-label="{{ block.settings.rating }} out of 5 stars">
+                  {%- assign star_count = block.settings.rating | round -%}
+                  {%- for s in (1..5) -%}
+                    <span aria-hidden="true">{% if s <= star_count %}★{% else %}☆{% endif %}</span>
+                  {%- endfor -%}
+                </div>
+
+                {%- if block.settings.quote != blank -%}
+                  <p class="zarnur-tm-card__quote">"{{ block.settings.quote | escape }}"</p>
+                {%- endif -%}
+
+                <div class="zarnur-tm-card__footer">
+                  <p class="zarnur-tm-card__author">{{ block.settings.author | escape }}</p>
+                  <span class="zarnur-tm-card__verified">✓ Verified Buyer</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var root = document.getElementById('zarnur-testimonials-{{ section.id }}');
+    if (!root) return;
+    var track = root.querySelector('[data-carousel-track]');
+    var prevBtn = root.querySelector('[data-carousel-prev]');
+    var nextBtn = root.querySelector('[data-carousel-next]');
+    if (!track || !prevBtn || !nextBtn) return;
+
+    function stepWidth() {
+      var firstSlide = track.querySelector('.zarnur-carousel__slide');
+      return firstSlide ? firstSlide.getBoundingClientRect().width + 18 : track.clientWidth * 0.75;
+    }
+
+    function updateButtons() {
+      var maxScroll = track.scrollWidth - track.clientWidth - 2;
+      prevBtn.disabled = track.scrollLeft <= 2;
+      nextBtn.disabled = track.scrollLeft >= maxScroll;
+    }
+
+    prevBtn.addEventListener('click', function () {
+      track.scrollBy({ left: -stepWidth(), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+
+    nextBtn.addEventListener('click', function () {
+      track.scrollBy({ left: stepWidth(), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+
+    track.addEventListener('scroll', updateButtons, { passive: true });
+    window.addEventListener('resize', updateButtons, { passive: true });
+    updateButtons();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Zarnur Testimonials",
+  "class": "hdt-section zarnur-section-testimonials",
+  "disabled_on": {
+    "groups": ["header", "footer", "custom.system"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Why Our Customers Love Us"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "50,000+ happy customers across necklaces, earrings, bangles & rings"
+    },
+    {
+      "type": "range",
+      "id": "cols_desktop",
+      "label": "Visible cards (desktop)",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section background",
+      "default": "#FAF6F0"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#091D49"
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Card background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "Card border color",
+      "default": "#ECE3D4"
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Star rating color",
+      "default": "#C69A2D"
+    },
+    {
+      "type": "range",
+      "id": "pad_y",
+      "label": "Vertical padding (desktop)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "pad_y_mobile",
+      "label": "Vertical padding (mobile)",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Customer testimonial",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Customer / product photo"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Fallback product photo (if no image uploaded)"
+        },
+        {
+          "type": "text",
+          "id": "category",
+          "label": "Category label",
+          "default": "Necklace Sets"
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Review text",
+          "default": "The finish and stonework look so regal in person. Received so many compliments at the wedding!"
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Customer name",
+          "default": "Ananya Sharma"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Zarnur Testimonials",
+      "blocks": [
+        {
+          "type": "testimonial",
+          "settings": {
+            "category": "Necklace Sets",
+            "rating": 5,
+            "quote": "The bridal choker looks even prettier in person than in the photos. Lightweight and gorgeous polish!",
+            "author": "Ananya Sharma"
+          }
+        },
+        {
+          "type": "testimonial",
+          "settings": {
+            "category": "Earrings",
+            "rating": 5,
+            "quote": "Wore these statement jhumkas for 8 hours straight with zero discomfort. Packaging was super safe too.",
+            "author": "Priya Nair"
+          }
+        },
+        {
+          "type": "testimonial",
+          "settings": {
+            "category": "Bangles & Bracelets",
+            "rating": 5,
+            "quote": "The zirconia detailing shines effortlessly. Ordered with COD and delivery arrived right on time.",
+            "author": "Meera Kapoor"
+          }
+        },
+        {
+          "type": "testimonial",
+          "settings": {
+            "category": "Rings",
+            "rating": 5,
+            "quote": "Perfect gifting choice! My sister loved the ring and the anti-tarnish finish feels truly premium.",
+            "author": "Riya Verma"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

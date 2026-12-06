@@ -1,1 +1,25 @@
-{"sections":{"collections_list_simple_4yRUED":{"type":"top-list-collections","disabled":true,"settings":{"show_type":"all","menu":"footer","sort":"alphabetical","hide_mobile":false,"navUI":true,"colors_by_section":false,"color_scheme":"scheme-1","background_opacity":1,"section_layout":"container","hdt_background_parallax":false,"mg":"","mg_mb":"","pd":"","pd_mb":""}},"main_heading_PHNGje":{"type":"main-heading","blocks":{"heading_liquid_wcaa7G":{"type":"_heading_liquid","disabled":true,"settings":{"text":"{{ collection.title }}","line_height":"","font_family":"hdt-font-1","text_size":"2xl","text_color":"hdt-s-text","italic":false,"uppercase":false,"font_size_text_lg":16,"font_size_text":14,"letter_spacing_text":0},"blocks":{}},"heading_brc_pYUK78":{"type":"_heading_brc","settings":{},"blocks":{}}},"block_order":["heading_liquid_wcaa7G","heading_brc_pYUK78"],"settings":{"use_dynamic_source":false,"color_scheme":"scheme-d4f0047e-0a26-41fc-9266-e6129fee0311","bg_overlay":100,"space_item":0,"mg":"","mg_mb":"","pd":"25px,,25px,","pd_mb":"34px,,34px,"}},"main-collection":{"type":"main-collection","blocks":{"filter_KX6bJW":{"type":"filter","disabled":true,"settings":{}}},"block_order":["filter_KX6bJW"],"settings":{"show_description":true,"use_read_more":false,"read_more_height":300,"description_position":"before","product_des":"2","image_ratio":"asos","image_size":true,"show_vendor":false,"pr_border":"none","products_count":12,"col_dk":"4","col_tb":"3","col_mb":"2","space_items":"x","pagination_type":"infinite","enable_progressbar":true,"paginate_pos":"center","dis_pagination":40,"btn_label":"","btn_style":"hdt-btn-outline","size":"xl","btn_fw":"medium","enable_sorting":true,"enable_filtering":true,"enable_num_cols_selector":true,"enable_list_default":false,"widget_heading":"Product categories","cat_source":"1","cat_link_list":"","count":false,"colors_by_section":false,"color_scheme":"scheme-1","background_opacity":0,"section_layout":"container","hdt_background_parallax":false,"mg":"","mg_mb":"","pd":",,30px,","pd_mb":",,22px,","sidebar_drawer":false,"sidebar_position":"left","sidebar_size":"small","colors_by_section_sb":true,"color_scheme_sb":"","background_opacity_sb":1}}},"order":["collections_list_simple_4yRUED","main_heading_PHNGje","main-collection"]}
+{
+  "sections": {
+    "zarnur_collection": {
+      "type": "zarnur-collection",
+      "settings": {
+        "show_description": false,
+        "enable_filtering": true,
+        "enable_sorting": true,
+        "products_per_page": 24,
+        "cols_desktop": 5,
+        "cols_mobile": 2,
+        "show_discount": true,
+        "bg_color": "#FFFFFF",
+        "btn_bg": "#FAF5EB",
+        "btn_text": "#091D49",
+        "btn_border": "#E2D5BD",
+        "btn_hover_bg": "#091D49",
+        "btn_hover_text": "#FFFFFF"
+      }
+    }
+  },
+  "order": [
+    "zarnur_collection"
+  ]
+}

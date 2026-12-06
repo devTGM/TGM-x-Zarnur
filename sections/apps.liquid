@@ -1,8 +1,48 @@
-<div class="hdt-container{% if section.settings.include_margins %} lg:hdt-container{% endif %}" hdt-reveal="slide-in">
+{%- liquid
+  assign hide_if_no_reviews = false
+  if section.settings.hide_empty_reviews and request.page_type == 'product'
+    assign rating_count = product.metafields.reviews.rating_count.value | default: 0 | plus: 0
+    if rating_count == 0
+      assign hide_if_no_reviews = true
+    endif
+  endif
+-%}
+
+<div
+  id="zarnur-apps-wrap-{{ section.id }}"
+  class="hdt-container{% if section.settings.include_margins %} lg:hdt-container{% endif %}"
+  hdt-reveal="slide-in"
+  {% if hide_if_no_reviews %}hidden{% endif %}
+>
   {%- for block in section.blocks -%}
     {% render block %}
   {%- endfor -%}
 </div>
+
+{%- if hide_if_no_reviews -%}
+  <script>
+    (function () {
+      var wrap = document.getElementById('zarnur-apps-wrap-{{ section.id }}');
+      if (!wrap) return;
+
+      function syncVisibility() {
+        var widg = wrap.querySelector('.jdgm-rev-widg');
+        if (!widg) return;
+        var count = Number(widg.getAttribute('data-number-of-reviews') || '0');
+        var hasReviews = count > 0 || wrap.querySelectorAll('.jdgm-rev').length > 0;
+        wrap.hidden = !hasReviews;
+      }
+
+      var observer = new MutationObserver(syncVisibility);
+      observer.observe(wrap, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-number-of-reviews'] });
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncVisibility);
+      } else {
+        syncVisibility();
+      }
+    })();
+  </script>
+{%- endif -%}
 
 {% schema %}
 {
@@ -15,6 +55,12 @@
       "id": "include_margins",
       "default": true,
       "label": "t:sections.apps.settings.include_margins.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_empty_reviews",
+      "default": false,
+      "label": "Hide section when product has 0 reviews"
     }
   ],
   "blocks": [

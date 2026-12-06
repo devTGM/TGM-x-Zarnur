@@ -1,0 +1,354 @@
+/* Shared styles for Zarnur redesigned sections & product cards */
+
+.zarnur-section-container {
+  max-inline-size: min(1320px, calc(100% - 32px));
+  margin-inline: auto;
+}
+
+.zarnur-section-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  margin-block-end: 26px;
+}
+
+.zarnur-section-title {
+  margin: 0;
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.5px;
+  color: var(--zarnur-heading, #091d49);
+}
+
+.zarnur-section-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #5b5b5b;
+  line-height: 1.45;
+}
+
+/* ==========================================
+   PRODUCT CARD (Peora-inspired clean card)
+========================================== */
+
+.zarnur-card {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  text-align: center;
+  min-inline-size: 0;
+}
+
+.zarnur-card__media-wrap {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--zarnur-card-radius, 10px);
+  overflow: hidden;
+  background-color: #f6f4f0;
+}
+
+.zarnur-card__media-link {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.zarnur-card__img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.zarnur-card__img--hover {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zarnur-card__img {
+    transition: opacity 0.3s ease, transform 0.4s ease;
+  }
+  .zarnur-card__media-wrap:hover .zarnur-card__img--hover {
+    opacity: 1;
+  }
+  .zarnur-card__media-wrap:hover .zarnur-card__img--main {
+    transform: scale(1.03);
+  }
+}
+
+.zarnur-card__badge {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-start: 10px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #091d49;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+}
+
+.zarnur-card__wishlist {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  z-index: 2;
+}
+
+.zarnur-card__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  padding-block-start: 10px;
+  gap: 6px;
+}
+
+.zarnur-card__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #202020;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.zarnur-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.zarnur-card__title a:hover {
+  color: #091d49;
+}
+
+.zarnur-card__price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.zarnur-card__price {
+  font-weight: 700;
+  color: #161616;
+}
+
+.zarnur-card__compare {
+  font-size: 13px;
+  color: #777777;
+  text-decoration: line-through;
+}
+
+.zarnur-card__discount {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #2e7d32;
+}
+
+.zarnur-card__cta-wrap {
+  inline-size: 100%;
+  margin-block-start: auto;
+  padding-block-start: 6px;
+}
+
+.zarnur-card__cta-wrap form {
+  display: block;
+  inline-size: 100%;
+}
+
+.zarnur-card__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  min-block-size: 40px;
+  padding: 8px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--zarnur-btn-border, #e2d5bd);
+  background-color: var(--zarnur-btn-bg, #faf5eb);
+  color: var(--zarnur-btn-text, #091d49);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.zarnur-card__btn:hover:not(:disabled) {
+  background-color: var(--zarnur-btn-hover-bg, #091d49);
+  color: var(--zarnur-btn-hover-text, #ffffff);
+  border-color: var(--zarnur-btn-hover-bg, #091d49);
+}
+
+.zarnur-card__btn:focus-visible {
+  outline: 2px solid #091d49;
+  outline-offset: 2px;
+}
+
+.zarnur-card__btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   CAROUSEL TRACK & CONTROLS
+========================================== */
+
+.zarnur-carousel {
+  position: relative;
+}
+
+.zarnur-carousel__viewport {
+  position: relative;
+}
+
+.zarnur-carousel__track {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-block: 4px;
+}
+
+.zarnur-carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zarnur-carousel__track {
+    scroll-behavior: smooth;
+  }
+}
+
+.zarnur-carousel__slide {
+  flex: 0 0 calc((100% - (18px * (var(--z-cols-dk, 4) - 1))) / var(--z-cols-dk, 4));
+  min-inline-size: 0;
+  scroll-snap-align: start;
+}
+
+.zarnur-carousel__nav {
+  position: absolute;
+  inset-block-start: 42%;
+  inset-inline: -14px;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.zarnur-carousel__arrow {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 50%;
+  border: 1px solid #e4ddd0;
+  background-color: #ffffff;
+  color: #091d49;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.zarnur-carousel__arrow:hover:not(:disabled) {
+  background-color: #091d49;
+  color: #ffffff;
+}
+
+.zarnur-carousel__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.zarnur-carousel__arrow:focus-visible {
+  outline: 2px solid #b28b35;
+  outline-offset: 2px;
+}
+
+.zarnur-carousel__footer {
+  display: flex;
+  justify-content: center;
+  margin-block-start: 22px;
+}
+
+.zarnur-carousel__view-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 40px;
+  padding: 8px 26px;
+  border-radius: 7px;
+  border: 1px solid #091d49;
+  color: #091d49;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.zarnur-carousel__view-all:hover {
+  background-color: #091d49;
+  color: #ffffff;
+}
+
+@media (max-width: 1023px) {
+  .zarnur-carousel__slide {
+    flex: 0 0 calc((100% - (14px * (var(--z-cols-tb, 3) - 1))) / var(--z-cols-tb, 3));
+  }
+}
+
+@media (max-width: 749px) {
+  .zarnur-section-container {
+    max-inline-size: calc(100% - 24px);
+  }
+  .zarnur-section-header {
+    margin-block-end: 18px;
+  }
+  .zarnur-carousel__track {
+    gap: 12px;
+  }
+  .zarnur-carousel__slide {
+    flex: 0 0 calc((100% - 12px) / var(--z-cols-mb, 2));
+  }
+  .zarnur-carousel__nav {
+    display: none;
+  }
+  .zarnur-card__title {
+    font-size: 13.5px;
+  }
+  .zarnur-card__price-row {
+    font-size: 14px;
+  }
+  .zarnur-card__btn {
+    min-block-size: 36px;
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+}

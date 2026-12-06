@@ -1,0 +1,771 @@
+<!-- sections/zarnur-main-product.liquid -->
+{{ 'zarnur-pdp.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign compare_price = current_variant.compare_at_price
+  assign current_price = current_variant.price
+  assign has_discount = false
+  if compare_price > current_price and compare_price > 0
+    assign has_discount = true
+    assign save_amount = compare_price | minus: current_price
+    assign discount_pct = save_amount | times: 100.0 | divided_by: compare_price | round
+  endif
+
+  assign is_bestseller = false
+  if product.tags contains 'bestseller' or product.tags contains 'Bestseller' or product.tags contains 'best-seller'
+    assign is_bestseller = true
+  endif
+
+  assign primary_collection = nil
+  for col in product.collections
+    unless col.handle == 'all' or col.handle == 'all-products' or col.handle == 'frontpage'
+      assign primary_collection = col
+      break
+    endunless
+  endfor
+  if primary_collection == blank
+    assign primary_collection = product.collections.first
+  endif
+
+  assign product_form_id = 'zarnur-pdp-form-' | append: section.id | append: '-' | append: product.id
+-%}
+
+<section id="zarnur-pdp-{{ section.id }}" class="zarnur-pdp" data-product-handle="{{ product.handle }}">
+  <div class="zarnur-pdp__container">
+    <div class="zarnur-pdp__layout">
+      <!-- LEFT: Sticky Media Gallery -->
+      <div class="zarnur-pdp__gallery">
+        {%- if product.media.size > 1 -%}
+          <div class="zarnur-pdp__thumbs" aria-label="Product thumbnails">
+            {%- for media in product.media -%}
+              <button
+                type="button"
+                class="zarnur-pdp__thumb-btn"
+                data-thumb-index="{{ forloop.index0 }}"
+                data-media-id="{{ media.id }}"
+                aria-label="View image {{ forloop.index }} of {{ product.media.size }}"
+                aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+              >
+                {{ media.preview_image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 240', sizes: '80px', alt: product.title }}
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        <div class="zarnur-pdp__stage">
+          {%- if is_bestseller -%}
+            <span class="zarnur-pdp__badge">Bestseller</span>
+          {%- endif -%}
+
+          <div class="zarnur-pdp__slides" data-pdp-slides>
+            {%- if product.media.size > 0 -%}
+              {%- for media in product.media -%}
+                <div class="zarnur-pdp__slide" data-slide-index="{{ forloop.index0 }}" data-media-id="{{ media.id }}">
+                  {%- if media.media_type == 'video' -%}
+                    {{ media | video_tag: controls: true, playsinline: true, image_size: '1000x' }}
+                  {%- else -%}
+                    {%- liquid
+                      assign img_loading = 'lazy'
+                      assign img_priority = 'auto'
+                      if forloop.first
+                        assign img_loading = 'eager'
+                        assign img_priority = 'high'
+                      endif
+                      assign zoom_url = media | image_url: width: 1600
+                      assign img_alt = media.alt | default: product.title
+                    -%}
+                    {{
+                      media
+                      | image_url: width: 1200
+                      | image_tag:
+                        loading: img_loading,
+                        fetchpriority: img_priority,
+                        widths: '400, 600, 800, 1000, 1200',
+                        sizes: '(max-width: 767px) 94vw, 48vw',
+                        data-zoom-src: zoom_url,
+                        alt: img_alt
+                    }}
+                  {%- endif -%}
+                </div>
+              {%- endfor -%}
+            {%- else -%}
+              <div class="zarnur-pdp__slide">
+                {{ 'product-1' | placeholder_svg_tag }}
+              </div>
+            {%- endif -%}
+          </div>
+
+          {%- if product.media.size > 1 -%}
+            <span class="zarnur-pdp__counter" data-pdp-counter>1 / {{ product.media.size }}</span>
+          {%- endif -%}
+
+          {%- if product.media.size > 0 -%}
+            <button type="button" class="zarnur-pdp__zoom-btn" data-pdp-zoom aria-label="Zoom image">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+              </svg>
+              <span>Zoom</span>
+            </button>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <!-- RIGHT: Product Info Column -->
+      <div class="zarnur-pdp__info">
+        <div class="zarnur-pdp__title-row">
+          <h1 class="zarnur-pdp__title">{{ product.title | escape }}</h1>
+          {%- if settings.wishlist_mode != '0' -%}
+            <div class="zarnur-pdp__wishlist-wrap">
+              {%- capture btn_wishlist_code -%}
+                {%- render 'btn-wishlist', placement: 'top' -%}
+              {%- endcapture -%}
+              {{ btn_wishlist_code | replace_first: '19041994', product.id | replace_first: 'handle_nt_94', product.handle }}
+            </div>
+          {%- endif -%}
+        </div>
+
+        <!-- Price & Savings -->
+        <div class="zarnur-pdp__price-box" data-pdp-price-box>
+          <div class="zarnur-pdp__price-line">
+            <span class="zarnur-pdp__discount-pill" data-pdp-discount{% unless has_discount %} hidden{% endunless %}>
+              {%- if has_discount -%}{{ discount_pct }}% OFF{%- endif -%}
+            </span>
+            <span class="zarnur-pdp__price" data-pdp-price>{{ current_price | money }}</span>
+            <span class="zarnur-pdp__compare" data-pdp-compare{% unless has_discount %} hidden{% endunless %}>
+              {%- if has_discount -%}MRP {{ compare_price | money }}{%- endif -%}
+            </span>
+          </div>
+          <span class="zarnur-pdp__tax-note">Inclusive of all taxes</span>
+          <span class="zarnur-pdp__savings" data-pdp-savings{% unless has_discount %} hidden{% endunless %}>
+            {%- if has_discount -%}You save {{ save_amount | money }} on this product{%- endif -%}
+          </span>
+        </div>
+
+        <!-- Variant Picker -->
+        {%- unless product.has_only_default_variant -%}
+          <div class="zarnur-pdp__variants" data-pdp-variants>
+            {%- for option in product.options_with_values -%}
+              <div class="zarnur-pdp__option-group" data-option-index="{{ forloop.index0 }}">
+                <div class="zarnur-pdp__option-header">
+                  <span>{{ option.name | escape }}: <strong data-selected-option>{{ option.selected_value | escape }}</strong></span>
+                </div>
+                <div class="zarnur-pdp__option-values">
+                  {%- for value in option.values -%}
+                    <button
+                      type="button"
+                      class="zarnur-pdp__option-btn"
+                      data-option-value="{{ value | escape }}"
+                      aria-pressed="{% if option.selected_value == value %}true{% else %}false{% endif %}"
+                    >
+                      {{ value | escape }}
+                    </button>
+                  {%- endfor -%}
+                </div>
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- endunless -%}
+
+        <!-- 4-Item Product Highlights Strip -->
+        <div class="zarnur-pdp__highlights">
+          <div class="zarnur-pdp__highlight">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9L9.5 8z"></path>
+            </svg>
+            <span>Handcrafted<br>Design</span>
+          </div>
+          <div class="zarnur-pdp__highlight">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <polygon points="6 3 18 3 22 9 12 21 2 9"></polygon>
+              <line x1="2" y1="9" x2="22" y2="9"></line>
+            </svg>
+            <span>Premium Pearls<br>&amp; Stones</span>
+          </div>
+          <div class="zarnur-pdp__highlight">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <polyline points="20 12 20 22 4 22 4 12"></polyline>
+              <rect x="2" y="7" width="20" height="5"></rect>
+              <line x1="12" y1="22" x2="12" y2="7"></line>
+            </svg>
+            <span>Perfect For<br>Gifting</span>
+          </div>
+          <div class="zarnur-pdp__highlight">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M12 21s-7-4.5-9-9.5A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9 5.5c-2 5-9 9.5-9 9.5z"></path>
+            </svg>
+            <span>Skin Friendly &amp;<br>Lightweight</span>
+          </div>
+        </div>
+
+        <!-- 50/50 Split CTA Form: Add To Cart + Buy Now (Dynamic / Razorpay Magic Checkout) -->
+        <wrapp-hdt-pr-frm class="hdt-contents">
+          {%- form 'product', product, id: product_form_id, class: 'hdt-main-product-form', novalidate: 'novalidate' -%}
+            <input type="hidden" name="id" value="{{ current_variant.id }}" data-pdp-variant-id>
+            <input type="hidden" name="quantity" value="1">
+            <div class="zarnur-pdp__cta-row" data-pdp-cta-row>
+              <button
+                type="submit"
+                name="add"
+                class="zarnur-pdp__btn zarnur-pdp__btn--atc"
+                data-pdp-atc
+                {% unless current_variant.available %}disabled{% endunless %}
+              >
+                <span data-pdp-atc-label>{% if current_variant.available %}Add To Cart{% else %}Sold Out{% endif %}</span>
+              </button>
+              {%- if current_variant.available -%}
+                <div class="zarnur-pdp__buy-now" data-pdp-buy-now-wrap>
+                  {{ form | payment_button }}
+                </div>
+              {%- endif -%}
+            </div>
+          {%- endform -%}
+        </wrapp-hdt-pr-frm>
+
+        <!-- Delivery Availability / Pincode Checker -->
+        <div class="zarnur-pdp__pincode">
+          <label for="zarnur-pincode-{{ section.id }}" class="zarnur-pdp__pincode-label">
+            Check Delivery Availability
+          </label>
+          <form class="zarnur-pdp__pincode-form" data-pdp-pincode-form>
+            <input
+              id="zarnur-pincode-{{ section.id }}"
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              pattern="[0-9]{6}"
+              placeholder="Enter 6-digit pincode"
+              class="zarnur-pdp__pincode-input"
+              aria-label="Enter 6-digit pincode"
+            >
+            <button type="submit" class="zarnur-pdp__pincode-btn">Check</button>
+          </form>
+          <p class="zarnur-pdp__pincode-msg" data-pdp-pincode-msg hidden></p>
+        </div>
+
+        <!-- Expandable Offers -->
+        <div class="zarnur-pdp__offers" aria-label="Available offers">
+          {%- assign offer_blocks = section.blocks | where: 'type', 'offer' -%}
+          {%- for block in offer_blocks -%}
+            <details class="zarnur-pdp__offer" {{ block.shopify_attributes }}>
+              <summary>
+                <span class="zarnur-pdp__offer-summary-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                    <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                  </svg>
+                  <span>{{ block.settings.title | escape }}</span>
+                </span>
+                <svg class="zarnur-pdp__offer-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </summary>
+              <div class="zarnur-pdp__offer-body">
+                <span>
+                  {%- if block.settings.code != blank -%}
+                    Code: <strong>{{ block.settings.code | escape }}</strong>
+                  {%- endif -%}
+                  {%- if block.settings.detail != blank -%}
+                    — {{ block.settings.detail | escape }}
+                  {%- endif -%}
+                </span>
+                {%- if block.settings.code != blank -%}
+                  <button type="button" class="zarnur-pdp__copy-btn" data-copy-code="{{ block.settings.code | escape }}">
+                    Copy
+                  </button>
+                {%- endif -%}
+              </div>
+            </details>
+          {%- endfor -%}
+        </div>
+
+        <!-- Complete the Look Mini Upsell Strip -->
+        {%- liquid
+          assign ctl_products = product.metafields.custom.complete_the_look.value
+          if ctl_products == blank and primary_collection != blank
+            assign ctl_products = primary_collection.products
+          endif
+        -%}
+        {%- if ctl_products != blank -%}
+          <div class="zarnur-pdp__ctl">
+            <div class="zarnur-pdp__ctl-head">
+              <h2 class="zarnur-pdp__ctl-title">Complete the Look</h2>
+              {%- if primary_collection != blank -%}
+                <a href="{{ primary_collection.url }}" class="zarnur-pdp__ctl-link">View All</a>
+              {%- endif -%}
+            </div>
+            <div class="zarnur-pdp__ctl-grid">
+              {%- assign ctl_count = 0 -%}
+              {%- for item in ctl_products -%}
+                {%- if item.id == product.id -%}{%- continue -%}{%- endif -%}
+                <div class="zarnur-pdp__ctl-card">
+                  <a href="{{ item.url }}" class="zarnur-pdp__ctl-img">
+                    {%- if item.featured_image != blank -%}
+                      {{ item.featured_image | image_url: width: 320 | image_tag: loading: 'lazy', widths: '160, 320', sizes: '120px', alt: item.title }}
+                    {%- else -%}
+                      {{ 'product-1' | placeholder_svg_tag }}
+                    {%- endif -%}
+                  </a>
+                  <a href="{{ item.url }}" class="zarnur-pdp__ctl-name">{{ item.title | escape }}</a>
+                  <span class="zarnur-pdp__ctl-price">{{ item.price | money }}</span>
+                  {%- if item.available and item.has_only_default_variant -%}
+                    <wrapp-hdt-pr-frm class="hdt-contents">
+                      {%- assign ctl_form_id = 'zarnur-ctl-' | append: section.id | append: '-' | append: item.id -%}
+                      {%- form 'product', item, id: ctl_form_id, class: 'hdt-product-form', novalidate: 'novalidate' -%}
+                        <input type="hidden" name="id" value="{{ item.selected_or_first_available_variant.id }}">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" name="add" class="zarnur-pdp__ctl-add">Add +</button>
+                      {%- endform -%}
+                    </wrapp-hdt-pr-frm>
+                  {%- else -%}
+                    <a href="{{ item.url }}" class="zarnur-pdp__ctl-add">View</a>
+                  {%- endif -%}
+                </div>
+                {%- assign ctl_count = ctl_count | plus: 1 -%}
+                {%- if ctl_count >= 3 -%}{%- break -%}{%- endif -%}
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endif -%}
+
+        <!-- Trust Badges Card -->
+        <div class="zarnur-pdp__trust-card">
+          <div class="zarnur-pdp__trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <rect x="3" y="6" width="18" height="12" rx="2"></rect>
+              <circle cx="12" cy="12" r="2.5"></circle>
+            </svg>
+            <span>Cash / Pay on Delivery</span>
+          </div>
+          <div class="zarnur-pdp__trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M3 10h11a5 5 0 0 1 0 10H9"></path>
+              <path d="M7 6l-4 4 4 4"></path>
+            </svg>
+            <span>Easy Return Period</span>
+          </div>
+          <div class="zarnur-pdp__trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <rect x="2" y="6" width="13" height="10" rx="1"></rect>
+              <path d="M15 9h4l3 3v4h-7V9z"></path>
+              <circle cx="6.5" cy="18" r="2"></circle>
+              <circle cx="18.5" cy="18" r="2"></circle>
+            </svg>
+            <span>Free Prepaid Shipping</span>
+          </div>
+          <div class="zarnur-pdp__trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+            </svg>
+            <span>50K+ Happy Customers</span>
+          </div>
+          <div class="zarnur-pdp__trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M9 12l2 2 4-4"></path>
+            </svg>
+            <span>Made in India</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM: Product Description & Jewellery Care Tabs (Desktop) / Accordions (Mobile) -->
+    <div class="zarnur-pdp__details-section">
+      {%- capture description_markup -%}
+        {%- if product.description != blank -%}
+          <div class="rte">{{ product.description }}</div>
+        {%- endif -%}
+        <table class="zarnur-pdp__spec-table">
+          <tbody>
+            <tr>
+              <th>Product Name</th>
+              <td>{{ product.title | escape }}</td>
+            </tr>
+            {%- if current_variant.sku != blank -%}
+              <tr>
+                <th>SKU</th>
+                <td data-pdp-sku>{{ current_variant.sku | escape }}</td>
+              </tr>
+            {%- endif -%}
+            {%- if product.type != blank -%}
+              <tr>
+                <th>Category</th>
+                <td>{{ product.type | escape }}</td>
+              </tr>
+            {%- endif -%}
+            {%- unless product.has_only_default_variant -%}
+              {%- for option in product.options_with_values -%}
+                <tr>
+                  <th>{{ option.name | escape }}</th>
+                  <td>{{ option.values | join: ', ' | escape }}</td>
+                </tr>
+              {%- endfor -%}
+            {%- endunless -%}
+            {%- if product.metafields.custom.additional_information != blank -%}
+              <tr>
+                <th>Additional Information</th>
+                <td>{{ product.metafields.custom.additional_information | metafield_tag }}</td>
+              </tr>
+            {%- endif -%}
+          </tbody>
+        </table>
+      {%- endcapture -%}
+
+      {%- capture care_markup -%}
+        {%- if product.metafields.custom.care_instruction != blank -%}
+          {{ product.metafields.custom.care_instruction | metafield_tag }}
+        {%- else -%}
+          <ul>
+            <li>Store your Zarnur jewellery in the original zip-lock pouch or cushioned box away from direct sunlight.</li>
+            <li>Wipe gently with a soft dry cloth after every wear to preserve shine.</li>
+            <li>Keep away from water, perfumes, hairsprays, and harsh chemicals.</li>
+            <li>Remove jewellery before sleeping, swimming, or exercising.</li>
+          </ul>
+        {%- endif -%}
+      {%- endcapture -%}
+
+      <!-- Desktop Tabs -->
+      <div class="zarnur-pdp__tabs-desktop">
+        <div class="zarnur-pdp__tabs-nav" role="tablist" aria-label="Product details">
+          <button type="button" class="zarnur-pdp__tab-btn" role="tab" aria-selected="true" aria-controls="zp-panel-desc-{{ section.id }}" id="zp-tab-desc-{{ section.id }}" data-pdp-tab>
+            Product Description
+          </button>
+          <button type="button" class="zarnur-pdp__tab-btn" role="tab" aria-selected="false" aria-controls="zp-panel-care-{{ section.id }}" id="zp-tab-care-{{ section.id }}" data-pdp-tab>
+            Jewellery Care
+          </button>
+        </div>
+
+        <div id="zp-panel-desc-{{ section.id }}" class="zarnur-pdp__tab-panel" role="tabpanel" aria-labelledby="zp-tab-desc-{{ section.id }}" data-pdp-panel>
+          {{ description_markup }}
+        </div>
+        <div id="zp-panel-care-{{ section.id }}" class="zarnur-pdp__tab-panel" role="tabpanel" aria-labelledby="zp-tab-care-{{ section.id }}" data-pdp-panel hidden>
+          {{ care_markup }}
+        </div>
+      </div>
+
+      <!-- Mobile Accordions -->
+      <div class="zarnur-pdp__mobile-accordions">
+        <details class="zarnur-pdp__mobile-acc" open>
+          <summary>
+            <span>Product Description</span>
+            <span aria-hidden="true">+</span>
+          </summary>
+          <div class="zarnur-pdp__mobile-acc-body">{{ description_markup }}</div>
+        </details>
+        <details class="zarnur-pdp__mobile-acc">
+          <summary>
+            <span>Jewellery Care</span>
+            <span aria-hidden="true">+</span>
+          </summary>
+          <div class="zarnur-pdp__mobile-acc-body">{{ care_markup }}</div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <dialog class="zarnur-pdp__lightbox" data-pdp-lightbox closedby="any" aria-label="Product image zoom">
+    <button type="button" class="zarnur-pdp__lightbox-close" data-pdp-lightbox-close aria-label="Close zoom">&times;</button>
+    <img src="" alt="{{ product.title | escape }}" data-pdp-lightbox-img>
+  </dialog>
+
+  <!-- Mobile Sticky Bottom Bar -->
+  <div class="zarnur-pdp__sticky-bar" data-pdp-sticky-bar hidden>
+    <span class="zarnur-pdp__sticky-cod">COD<br>Available</span>
+    <button type="button" class="zarnur-pdp__btn zarnur-pdp__btn--atc" data-pdp-sticky-atc {% unless current_variant.available %}disabled{% endunless %}>
+      Add to Cart
+    </button>
+    <button type="button" class="zarnur-pdp__btn zarnur-pdp__btn--buy" data-pdp-buy-now-sticky {% unless current_variant.available %}disabled{% endunless %}>
+      Buy Now
+    </button>
+  </div>
+
+  <script type="application/json" data-pdp-variants-json>
+    {{ product.variants | json }}
+  </script>
+</section>
+
+<script>
+  (function () {
+    var root = document.getElementById('zarnur-pdp-{{ section.id }}');
+    if (!root) return;
+
+    var variantsJsonEl = root.querySelector('[data-pdp-variants-json]');
+    var variants = variantsJsonEl ? JSON.parse(variantsJsonEl.textContent) : [];
+    var moneyFormat = {{ shop.money_format | json }};
+
+    function formatMoney(cents) {
+      var amount = (cents / 100).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      if (moneyFormat.indexOf('₹') !== -1) return '₹' + amount;
+      return moneyFormat.replace(/\{\{\s*amount[^}]*\}\}/, amount).replace(/<[^>]+>/g, '');
+    }
+
+    // Gallery thumbs + slide sync
+    var slidesWrap = root.querySelector('[data-pdp-slides]');
+    var thumbBtns = Array.prototype.slice.call(root.querySelectorAll('[data-thumb-index]'));
+    var counterEl = root.querySelector('[data-pdp-counter]');
+
+    function goToSlide(index) {
+      if (!slidesWrap) return;
+      var slide = slidesWrap.querySelector('[data-slide-index="' + index + '"]');
+      if (slide) {
+        slidesWrap.scrollTo({ left: slide.offsetLeft, behavior: 'smooth' });
+      }
+      thumbBtns.forEach(function (b) {
+        b.setAttribute('aria-current', Number(b.dataset.thumbIndex) === index ? 'true' : 'false');
+      });
+      if (counterEl) {
+        counterEl.textContent = (index + 1) + ' / ' + thumbBtns.length;
+      }
+    }
+
+    thumbBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        goToSlide(Number(btn.dataset.thumbIndex));
+      });
+    });
+
+    if (slidesWrap && thumbBtns.length > 0) {
+      slidesWrap.addEventListener('scroll', function () {
+        var idx = Math.round(slidesWrap.scrollLeft / Math.max(slidesWrap.clientWidth, 1));
+        thumbBtns.forEach(function (b) {
+          b.setAttribute('aria-current', Number(b.dataset.thumbIndex) === idx ? 'true' : 'false');
+        });
+        if (counterEl) {
+          counterEl.textContent = (idx + 1) + ' / ' + thumbBtns.length;
+        }
+      }, { passive: true });
+    }
+
+    // Lightbox Zoom
+    var zoomBtn = root.querySelector('[data-pdp-zoom]');
+    var lightbox = root.querySelector('[data-pdp-lightbox]');
+    var lightboxImg = root.querySelector('[data-pdp-lightbox-img]');
+    var lightboxClose = root.querySelector('[data-pdp-lightbox-close]');
+    if (zoomBtn && lightbox && lightboxImg && slidesWrap) {
+      zoomBtn.addEventListener('click', function () {
+        var idx = Math.round(slidesWrap.scrollLeft / Math.max(slidesWrap.clientWidth, 1));
+        var activeSlide = slidesWrap.querySelector('[data-slide-index="' + idx + '"]') || slidesWrap.firstElementChild;
+        var img = activeSlide ? activeSlide.querySelector('img') : null;
+        if (!img) return;
+        lightboxImg.src = img.dataset.zoomSrc || img.currentSrc || img.src;
+        lightbox.showModal();
+      });
+      if (lightboxClose) {
+        lightboxClose.addEventListener('click', function () { lightbox.close(); });
+      }
+      lightbox.addEventListener('click', function (e) {
+        if (e.target === lightbox) lightbox.close();
+      });
+    }
+
+    // Variant switching
+    var optionGroups = Array.prototype.slice.call(root.querySelectorAll('[data-option-index]'));
+    var variantInput = root.querySelector('[data-pdp-variant-id]');
+    var priceEl = root.querySelector('[data-pdp-price]');
+    var compareEl = root.querySelector('[data-pdp-compare]');
+    var discountEl = root.querySelector('[data-pdp-discount]');
+    var savingsEl = root.querySelector('[data-pdp-savings]');
+    var skuEl = root.querySelector('[data-pdp-sku]');
+    var atcBtn = root.querySelector('[data-pdp-atc]');
+    var atcLabel = root.querySelector('[data-pdp-atc-label]');
+    var stickyAtcBtn = root.querySelector('[data-pdp-sticky-atc]');
+    var stickyBuyNowBtn = root.querySelector('[data-pdp-buy-now-sticky]');
+    var buyNowWrap = root.querySelector('[data-pdp-buy-now-wrap]');
+
+    function getSelectedOptions() {
+      return optionGroups.map(function (grp) {
+        var pressed = grp.querySelector('.zarnur-pdp__option-btn[aria-pressed="true"]');
+        return pressed ? pressed.dataset.optionValue : null;
+      });
+    }
+
+    optionGroups.forEach(function (grp) {
+      var btns = Array.prototype.slice.call(grp.querySelectorAll('.zarnur-pdp__option-btn'));
+      var labelEl = grp.querySelector('[data-selected-option]');
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btns.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+          btn.setAttribute('aria-pressed', 'true');
+          if (labelEl) labelEl.textContent = btn.dataset.optionValue;
+
+          var selected = getSelectedOptions();
+          var matched = variants.find(function (v) {
+            return selected.every(function (val, idx) { return v.options[idx] === val; });
+          });
+          if (!matched) return;
+
+          if (variantInput) variantInput.value = matched.id;
+          if (atcBtn) atcBtn.disabled = !matched.available;
+          if (stickyAtcBtn) stickyAtcBtn.disabled = !matched.available;
+          if (stickyBuyNowBtn) stickyBuyNowBtn.disabled = !matched.available;
+          if (buyNowWrap) buyNowWrap.hidden = !matched.available;
+          if (atcLabel) atcLabel.textContent = matched.available ? 'Add To Cart' : 'Sold Out';
+
+          if (priceEl) priceEl.textContent = formatMoney(matched.price);
+          if (matched.compare_at_price && matched.compare_at_price > matched.price) {
+            var diff = matched.compare_at_price - matched.price;
+            var pct = Math.round((diff / matched.compare_at_price) * 100);
+            if (compareEl) { compareEl.textContent = 'MRP ' + formatMoney(matched.compare_at_price); compareEl.hidden = false; }
+            if (discountEl) { discountEl.textContent = pct + '% OFF'; discountEl.hidden = false; }
+            if (savingsEl) { savingsEl.textContent = 'You save ' + formatMoney(diff) + ' on this product'; savingsEl.hidden = false; }
+          } else {
+            if (compareEl) compareEl.hidden = true;
+            if (discountEl) discountEl.hidden = true;
+            if (savingsEl) savingsEl.hidden = true;
+          }
+          if (skuEl && matched.sku) skuEl.textContent = matched.sku;
+
+          if (matched.featured_media && matched.featured_media.id) {
+            var targetThumb = thumbBtns.find(function (t) {
+              return Number(t.dataset.mediaId) === matched.featured_media.id;
+            });
+            if (targetThumb) goToSlide(Number(targetThumb.dataset.thumbIndex));
+          }
+        });
+      });
+    });
+
+    // Pincode availability check
+    var pincodeForm = root.querySelector('[data-pdp-pincode-form]');
+    var pincodeMsg = root.querySelector('[data-pdp-pincode-msg]');
+    if (pincodeForm && pincodeMsg) {
+      pincodeForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = pincodeForm.querySelector('input');
+        var pin = input ? input.value.trim() : '';
+        pincodeMsg.hidden = false;
+        pincodeMsg.classList.remove('zarnur-pdp__pincode-msg--ok', 'zarnur-pdp__pincode-msg--err');
+        if (!/^[1-9][0-9]{5}$/.test(pin)) {
+          pincodeMsg.classList.add('zarnur-pdp__pincode-msg--err');
+          pincodeMsg.textContent = 'Please enter a valid 6-digit Indian pincode.';
+          return;
+        }
+        var eta = new Date();
+        eta.setDate(eta.getDate() + 5);
+        var formatted = eta.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+        pincodeMsg.classList.add('zarnur-pdp__pincode-msg--ok');
+        pincodeMsg.textContent = 'Delivery available to ' + pin + ' by ' + formatted + ' • COD & Free Prepaid Shipping available.';
+      });
+    }
+
+    // Coupon copy buttons
+    root.querySelectorAll('[data-copy-code]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var code = btn.dataset.copyCode;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).catch(function () {});
+        }
+        btn.textContent = 'Copied!';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1800);
+      });
+    });
+
+    // Desktop tabs
+    var tabBtns = Array.prototype.slice.call(root.querySelectorAll('[data-pdp-tab]'));
+    var tabPanels = Array.prototype.slice.call(root.querySelectorAll('[data-pdp-panel]'));
+    tabBtns.forEach(function (tab, index) {
+      tab.addEventListener('click', function () {
+        tabBtns.forEach(function (t, i) { t.setAttribute('aria-selected', i === index ? 'true' : 'false'); });
+        tabPanels.forEach(function (p, i) { p.hidden = i !== index; });
+      });
+    });
+
+    // Mobile sticky bar visibility & ATC proxy
+    var ctaRow = root.querySelector('[data-pdp-cta-row]');
+    var stickyBar = root.querySelector('[data-pdp-sticky-bar]');
+    if (ctaRow && stickyBar && 'IntersectionObserver' in window) {
+      var obs = new IntersectionObserver(function (entries) {
+        stickyBar.hidden = entries[0].isIntersecting;
+      }, { threshold: 0.1 });
+      obs.observe(ctaRow);
+    }
+    if (stickyAtcBtn && atcBtn) {
+      stickyAtcBtn.addEventListener('click', function () { atcBtn.click(); });
+    }
+    if (stickyBuyNowBtn) {
+      stickyBuyNowBtn.addEventListener('click', function () {
+        var dynamicBtn = root.querySelector('.zarnur-pdp__buy-now .shopify-payment-button__button');
+        if (dynamicBtn) {
+          dynamicBtn.click();
+          return;
+        }
+        var vid = variantInput ? variantInput.value : '';
+        if (vid) {
+          window.location.href = '/cart/' + encodeURIComponent(vid) + ':1';
+        }
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Zarnur Main Product",
+  "class": "hdt-section zarnur-section-pdp",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [],
+  "blocks": [
+    {
+      "type": "offer",
+      "name": "Offer row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Offer headline",
+          "default": "Get ₹300 Off on orders above ₹1,999"
+        },
+        {
+          "type": "text",
+          "id": "code",
+          "label": "Coupon code (optional)",
+          "default": "ZARNUR300"
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "label": "Extra note",
+          "default": "Applicable at checkout"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Zarnur Main Product",
+      "blocks": [
+        {
+          "type": "offer",
+          "settings": {
+            "title": "Get ₹300 Off on orders above ₹1,999",
+            "code": "ZARNUR300",
+            "detail": "Applicable on all jewellery"
+          }
+        },
+        {
+          "type": "offer",
+          "settings": {
+            "title": "Get ₹600 Off on orders above ₹2,999",
+            "code": "ZARNUR600",
+            "detail": "Auto-applied on eligible carts"
+          }
+        },
+        {
+          "type": "offer",
+          "settings": {
+            "title": "Get ₹1,000 Off on orders above ₹5,000",
+            "code": "ZARNUR1000",
+            "detail": "Best value festive savings"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

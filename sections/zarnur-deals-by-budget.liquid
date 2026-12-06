@@ -1,0 +1,390 @@
+<!-- sections/zarnur-deals-by-budget.liquid -->
+{%- style -%}
+  .zarnur-budget {
+    --zb-bg: {{ section.settings.bg_color }};
+    --zb-heading: {{ section.settings.heading_color }};
+    --zb-radius: 16px;
+    --zb-gap: 20px;
+    --zb-overlay: linear-gradient(180deg, rgb(0 0 0 / 0.06) 0%, rgb(0 0 0 / 0.48) 100%);
+    background-color: var(--zb-bg);
+    padding-block: {{ section.settings.pad_y }}px;
+  }
+
+  .zarnur-budget__inner {
+    max-inline-size: min(1240px, calc(100% - 32px));
+    margin-inline: auto;
+  }
+
+  .zarnur-budget__heading {
+    margin: 0 0 24px;
+    text-align: center;
+    font-size: clamp(22px, 2.2vw, 28px);
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    line-height: 1.25;
+    color: var(--zb-heading);
+  }
+
+  .zarnur-budget__grid {
+    display: grid;
+    grid-template-columns: 37.5% calc(62.5% - var(--zb-gap));
+    gap: var(--zb-gap);
+    block-size: clamp(340px, 42vw, 560px);
+  }
+
+  .zarnur-budget__col-left {
+    display: grid;
+    grid-template-rows: calc(33.3333% - (var(--zb-gap) * 0.3333)) calc(66.6667% - (var(--zb-gap) * 0.6667));
+    gap: var(--zb-gap);
+    min-block-size: 0;
+  }
+
+  .zarnur-budget__col-right {
+    display: grid;
+    grid-template-rows: 1fr;
+    min-block-size: 0;
+  }
+
+  .zarnur-budget__tile {
+    position: relative;
+    border-radius: var(--zb-radius);
+    overflow: hidden;
+    background-color: #f3eee6;
+    min-block-size: 0;
+  }
+
+  .zarnur-budget__link {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    text-decoration: none;
+    color: #ffffff;
+  }
+
+  .zarnur-budget__media {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .zarnur-budget__media img,
+  .zarnur-budget__media svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .zarnur-budget__media img {
+      transition: transform 0.45s ease;
+    }
+    .zarnur-budget__link:hover .zarnur-budget__media img,
+    .zarnur-budget__link:focus-visible .zarnur-budget__media img {
+      transform: scale(1.04);
+    }
+  }
+
+  .zarnur-budget__scrim {
+    position: absolute;
+    inset: 0;
+    background: var(--zb-overlay);
+    pointer-events: none;
+  }
+
+  .zarnur-budget__label {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    text-align: center;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: 18px 16px;
+  }
+
+  .zarnur-budget__eyebrow {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.92;
+  }
+
+  .zarnur-budget__price {
+    font-size: clamp(20px, 2.1vw, 30px);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-block-start: 2px;
+    text-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
+  }
+
+  .zarnur-budget__tile--placeholder {
+    background: linear-gradient(145deg, #091d49 0%, #1d356b 55%, #b28b35 100%);
+  }
+
+  .zarnur-budget__link:focus-visible {
+    outline: 3px solid #b28b35;
+    outline-offset: -3px;
+  }
+
+  @media (max-width: 749px) {
+    .zarnur-budget {
+      --zb-gap: 12px;
+      --zb-radius: 12px;
+      padding-block: {{ section.settings.pad_y_mobile }}px;
+    }
+    .zarnur-budget__inner {
+      max-inline-size: calc(100% - 24px);
+    }
+    .zarnur-budget__heading {
+      margin-block-end: 16px;
+      font-size: 20px;
+    }
+    .zarnur-budget__grid {
+      grid-template-columns: 38.5% calc(61.5% - var(--zb-gap));
+      block-size: clamp(320px, 86vw, 430px);
+    }
+    .zarnur-budget__label {
+      padding: 12px 10px;
+    }
+    .zarnur-budget__eyebrow {
+      font-size: 10px;
+    }
+    .zarnur-budget__price {
+      font-size: 17px;
+    }
+  }
+{%- endstyle -%}
+
+<section class="zarnur-budget" aria-labelledby="zarnur-budget-heading-{{ section.id }}">
+  <div class="zarnur-budget__inner">
+    {%- if section.settings.heading != blank -%}
+      <h2 id="zarnur-budget-heading-{{ section.id }}" class="zarnur-budget__heading">
+        {{ section.settings.heading | escape }}
+      </h2>
+    {%- endif -%}
+
+    <div class="zarnur-budget__grid">
+      <div class="zarnur-budget__col-left">
+        {%- comment -%} Top Left Tile: Under 1000 {%- endcomment -%}
+        <article class="zarnur-budget__tile{% if section.settings.tile_1_image == blank %} zarnur-budget__tile--placeholder{% endif %}">
+          <a href="{{ section.settings.tile_1_url | default: '/collections/all?filter.v.price.lte=1000' }}" class="zarnur-budget__link">
+            {%- if section.settings.tile_1_image != blank -%}
+              <div class="zarnur-budget__media">
+                <picture>
+                  {%- if section.settings.tile_1_image_mobile != blank -%}
+                    <source media="(max-width: 749px)" srcset="{{ section.settings.tile_1_image_mobile | image_url: width: 700 }}">
+                  {%- endif -%}
+                  {{ section.settings.tile_1_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '360, 540, 720, 900', sizes: '(max-width: 749px) 40vw, 38vw', alt: section.settings.tile_1_label }}
+                </picture>
+              </div>
+              {%- if section.settings.show_labels -%}
+                <div class="zarnur-budget__scrim"></div>
+              {%- endif -%}
+            {%- endif -%}
+            {%- if section.settings.show_labels or section.settings.tile_1_image == blank -%}
+              <div class="zarnur-budget__label">
+                <span class="zarnur-budget__eyebrow">Under</span>
+                <span class="zarnur-budget__price">{{ section.settings.tile_1_label | escape }}</span>
+              </div>
+            {%- endif -%}
+          </a>
+        </article>
+
+        {%- comment -%} Bottom Left Tile: Under 2000 {%- endcomment -%}
+        <article class="zarnur-budget__tile{% if section.settings.tile_2_image == blank %} zarnur-budget__tile--placeholder{% endif %}">
+          <a href="{{ section.settings.tile_2_url | default: '/collections/all?filter.v.price.lte=2000' }}" class="zarnur-budget__link">
+            {%- if section.settings.tile_2_image != blank -%}
+              <div class="zarnur-budget__media">
+                <picture>
+                  {%- if section.settings.tile_2_image_mobile != blank -%}
+                    <source media="(max-width: 749px)" srcset="{{ section.settings.tile_2_image_mobile | image_url: width: 700 }}">
+                  {%- endif -%}
+                  {{ section.settings.tile_2_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '360, 540, 720, 900', sizes: '(max-width: 749px) 40vw, 38vw', alt: section.settings.tile_2_label }}
+                </picture>
+              </div>
+              {%- if section.settings.show_labels -%}
+                <div class="zarnur-budget__scrim"></div>
+              {%- endif -%}
+            {%- endif -%}
+            {%- if section.settings.show_labels or section.settings.tile_2_image == blank -%}
+              <div class="zarnur-budget__label">
+                <span class="zarnur-budget__eyebrow">Under</span>
+                <span class="zarnur-budget__price">{{ section.settings.tile_2_label | escape }}</span>
+              </div>
+            {%- endif -%}
+          </a>
+        </article>
+      </div>
+
+      <div class="zarnur-budget__col-right">
+        {%- comment -%} Right Tall Tile: Under 5000 {%- endcomment -%}
+        <article class="zarnur-budget__tile{% if section.settings.tile_3_image == blank %} zarnur-budget__tile--placeholder{% endif %}">
+          <a href="{{ section.settings.tile_3_url | default: '/collections/all?filter.v.price.lte=5000' }}" class="zarnur-budget__link">
+            {%- if section.settings.tile_3_image != blank -%}
+              <div class="zarnur-budget__media">
+                <picture>
+                  {%- if section.settings.tile_3_image_mobile != blank -%}
+                    <source media="(max-width: 749px)" srcset="{{ section.settings.tile_3_image_mobile | image_url: width: 900 }}">
+                  {%- endif -%}
+                  {{ section.settings.tile_3_image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '480, 720, 960, 1200', sizes: '(max-width: 749px) 60vw, 62vw', alt: section.settings.tile_3_label }}
+                </picture>
+              </div>
+              {%- if section.settings.show_labels -%}
+                <div class="zarnur-budget__scrim"></div>
+              {%- endif -%}
+            {%- endif -%}
+            {%- if section.settings.show_labels or section.settings.tile_3_image == blank -%}
+              <div class="zarnur-budget__label">
+                <span class="zarnur-budget__eyebrow">Under</span>
+                <span class="zarnur-budget__price">{{ section.settings.tile_3_label | escape }}</span>
+              </div>
+            {%- endif -%}
+          </a>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Zarnur Deals by Budget",
+  "class": "hdt-section zarnur-section-deals-budget",
+  "disabled_on": {
+    "groups": ["header", "footer", "custom.system"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Deals by Budget"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_labels",
+      "label": "Show text overlay on uploaded images",
+      "info": "Uncheck if your uploaded banner images already include the 'Under 1000/2000/5000' text.",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#091D49"
+    },
+    {
+      "type": "range",
+      "id": "pad_y",
+      "label": "Vertical padding (desktop)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "pad_y_mobile",
+      "label": "Vertical padding (mobile)",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "header",
+      "content": "Tile 1 (Top Left — Under ₹1000)"
+    },
+    {
+      "type": "image_picker",
+      "id": "tile_1_image",
+      "label": "Image (desktop)"
+    },
+    {
+      "type": "image_picker",
+      "id": "tile_1_image_mobile",
+      "label": "Image (mobile, optional)"
+    },
+    {
+      "type": "text",
+      "id": "tile_1_label",
+      "label": "Price label",
+      "default": "₹1000"
+    },
+    {
+      "type": "url",
+      "id": "tile_1_url",
+      "label": "Collection link"
+    },
+    {
+      "type": "header",
+      "content": "Tile 2 (Bottom Left — Under ₹2000)"
+    },
+    {
+      "type": "image_picker",
+      "id": "tile_2_image",
+      "label": "Image (desktop)"
+    },
+    {
+      "type": "image_picker",
+      "id": "tile_2_image_mobile",
+      "label": "Image (mobile, optional)"
+    },
+    {
+      "type": "text",
+      "id": "tile_2_label",
+      "label": "Price label",
+      "default": "₹2000"
+    },
+    {
+      "type": "url",
+      "id": "tile_2_url",
+      "label": "Collection link"
+    },
+    {
+      "type": "header",
+      "content": "Tile 3 (Right Tall — Under ₹5000)"
+    },
+    {
+      "type": "image_picker",
+      "id": "tile_3_image",
+      "label": "Image (desktop)"
+    },
+    {
+      "type": "image_picker",
+      "id": "tile_3_image_mobile",
+      "label": "Image (mobile, optional)"
+    },
+    {
+      "type": "text",
+      "id": "tile_3_label",
+      "label": "Price label",
+      "default": "₹5000"
+    },
+    {
+      "type": "url",
+      "id": "tile_3_url",
+      "label": "Collection link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Zarnur Deals by Budget"
+    }
+  ]
+}
+{% endschema %}
