@@ -911,10 +911,16 @@
     });
 
     // Harmonize Razorpay Magic Checkout shadow-DOM button with Add To Cart
+    var ctaRowEl = root.querySelector('[data-pdp-cta-row]');
     var rzpStyleCss = [
+      ':host { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }',
+      'div:has(> #razorpay-magic-btn), div:has(#razorpay-magic-btn) { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; margin-right: 0 !important; width: 100% !important; }',
       '#razorpay-magic-btn {',
+      '  width: 100% !important;',
       '  height: 52px !important;',
       '  min-height: 52px !important;',
+      '  margin: 0 !important;',
+      '  padding: 0 16px !important;',
       '  border-radius: 8px !important;',
       '  background: linear-gradient(135deg, #091d49 0%, #132c66 100%) !important;',
       '  background-color: #091d49 !important;',
@@ -929,56 +935,75 @@
       '#razorpay-magic-btn:hover { opacity: 0.94 !important; }'
     ].join('\n');
 
-    function findShadowBuyNow(container) {
-      if (!container) return null;
+    function walkRoots(container, fn) {
+      if (!container) return;
+      fn(container);
       var nodes = container.querySelectorAll('*');
       for (var i = 0; i < nodes.length; i++) {
         if (nodes[i].shadowRoot) {
-          var btn = nodes[i].shadowRoot.getElementById('razorpay-magic-btn');
-          if (btn) return btn;
+          walkRoots(nodes[i].shadowRoot, fn);
         }
       }
-      return container.querySelector('.shopify-payment-button__button, #razorpay-magic-btn');
+    }
+
+    function findShadowBuyNow(container) {
+      var found = null;
+      walkRoots(container, function (r) {
+        if (found) return;
+        found = r.querySelector ? r.querySelector('#razorpay-magic-btn, .shopify-payment-button__button') : null;
+      });
+      return found;
     }
 
     function styleRazorpayShadow(container) {
-      if (!container) return;
-      var nodes = container.querySelectorAll('*');
-      for (var i = 0; i < nodes.length; i++) {
-        var sr = nodes[i].shadowRoot;
-        if (sr) {
-          if (!sr.getElementById('zarnur-rzp-style')) {
+      var styled = false;
+      walkRoots(container, function (r) {
+        if (r instanceof ShadowRoot) {
+          if (!r.getElementById('zarnur-rzp-style')) {
             var st = document.createElement('style');
             st.id = 'zarnur-rzp-style';
             st.textContent = rzpStyleCss;
-            sr.appendChild(st);
-          }
-          var rzpBtn = sr.getElementById('razorpay-magic-btn');
-          if (rzpBtn) {
-            rzpBtn.style.setProperty('background-color', '#091d49', 'important');
-            rzpBtn.style.setProperty('background', 'linear-gradient(135deg, #091d49 0%, #132c66 100%)', 'important');
-            rzpBtn.style.setProperty('border-radius', '8px', 'important');
-            rzpBtn.style.setProperty('height', '52px', 'important');
-            rzpBtn.style.setProperty('min-height', '52px', 'important');
-            rzpBtn.style.setProperty('font-family', '"Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', 'important');
-            rzpBtn.style.setProperty('font-size', '15px', 'important');
-            rzpBtn.style.setProperty('font-weight', '600', 'important');
+            r.appendChild(st);
           }
         }
-      }
+        var rzpBtn = r.querySelector ? r.querySelector('#razorpay-magic-btn') : null;
+        if (rzpBtn) {
+          rzpBtn.style.setProperty('width', '100%', 'important');
+          rzpBtn.style.setProperty('background-color', '#091d49', 'important');
+          rzpBtn.style.setProperty('background', 'linear-gradient(135deg, #091d49 0%, #132c66 100%)', 'important');
+          rzpBtn.style.setProperty('border-radius', '8px', 'important');
+          rzpBtn.style.setProperty('height', '52px', 'important');
+          rzpBtn.style.setProperty('min-height', '52px', 'important');
+          rzpBtn.style.setProperty('font-family', '"Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', 'important');
+          rzpBtn.style.setProperty('font-size', '15px', 'important');
+          rzpBtn.style.setProperty('font-weight', '600', 'important');
+          if (rzpBtn.parentElement) {
+            rzpBtn.parentElement.style.setProperty('padding-left', '0', 'important');
+            rzpBtn.parentElement.style.setProperty('padding-right', '0', 'important');
+            rzpBtn.parentElement.style.setProperty('width', '100%', 'important');
+          }
+          styled = true;
+        }
+      });
+      return styled;
     }
 
-    if (buyNowWrap) {
-      styleRazorpayShadow(buyNowWrap);
+    if (ctaRowEl) {
+      styleRazorpayShadow(ctaRowEl);
       if (window.MutationObserver) {
         var rzpObs = new MutationObserver(function () {
-          styleRazorpayShadow(buyNowWrap);
+          styleRazorpayShadow(ctaRowEl);
         });
-        rzpObs.observe(buyNowWrap, { childList: true, subtree: true });
+        rzpObs.observe(ctaRowEl, { childList: true, subtree: true });
       }
-      setTimeout(function () { styleRazorpayShadow(buyNowWrap); }, 600);
-      setTimeout(function () { styleRazorpayShadow(buyNowWrap); }, 1800);
-      setTimeout(function () { styleRazorpayShadow(buyNowWrap); }, 3500);
+      var rzpTries = 0;
+      var rzpPoll = setInterval(function () {
+        rzpTries += 1;
+        if (styleRazorpayShadow(ctaRowEl) || rzpTries >= 30) {
+          clearInterval(rzpPoll);
+        }
+      }, 400);
+      window.addEventListener('load', function () { styleRazorpayShadow(ctaRowEl); });
     }
 
     // Mobile sticky bar proxies
@@ -987,7 +1012,7 @@
     }
     if (stickyBuyNowBtn) {
       stickyBuyNowBtn.addEventListener('click', function () {
-        var dynamicBtn = findShadowBuyNow(buyNowWrap);
+        var dynamicBtn = findShadowBuyNow(ctaRowEl || buyNowWrap);
         if (dynamicBtn) {
           dynamicBtn.click();
           return;
