@@ -1,51 +1,55 @@
-/* Zarnur Product Page (Peora-inspired structure with Zarnur Navy & Gold tokens) */
+/* Zarnur Product Page — Peora-matched layout & proportions with Zarnur brand tokens */
 
 .zarnur-pdp {
   --zp-navy: #091d49;
   --zp-gold: #b28b35;
-  --zp-gold-soft: #faf5eb;
-  --zp-gold-border: #e5d8bf;
+  --zp-accent: #091d49;
+  --zp-soft-bg: #faf6f0;
+  --zp-soft-border: #e6dccb;
   --zp-green: #2e7d32;
   --zp-green-bg: #eaf8ec;
+  --zp-save: #b83b5e;
   --zp-text: #202020;
-  --zp-muted: #666666;
-  --zp-border: #e6e2da;
+  --zp-muted: #757575;
+  --zp-border: #ececec;
   background-color: #ffffff;
   color: var(--zp-text);
-  padding-block: 28px 40px;
+  padding-block: 24px 48px;
 }
 
 .zarnur-pdp__container {
-  max-inline-size: min(1310px, calc(100% - 32px));
+  max-inline-size: min(1320px, calc(100% - 40px));
   margin-inline: auto;
 }
 
+/* Peora Desktop 2-Column Split: ~46% Left Gallery / ~54% Right Info */
 .zarnur-pdp__layout {
   display: grid;
-  grid-template-columns: minmax(0, 55%) minmax(0, 45%);
-  gap: 36px;
+  grid-template-columns: minmax(0, 46%) minmax(0, 54%);
+  gap: 40px;
   align-items: start;
 }
 
 /* ==========================================
-   GALLERY COLUMN (Sticky Desktop + Thumbs Left)
+   LEFT COLUMN: MEDIA GALLERY
 ========================================== */
 
 .zarnur-pdp__gallery {
   position: sticky;
-  inset-block-start: 84px;
-  display: grid;
-  grid-template-columns: 78px minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
+  inset-block-start: 90px;
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  inline-size: 100%;
 }
 
-.zarnur-pdp__gallery--single,
-.zarnur-pdp__gallery:not(:has(.zarnur-pdp__thumbs)) {
-  grid-template-columns: minmax(0, 1fr);
+.zarnur-pdp__gallery--single .zarnur-pdp__thumbs {
+  display: none;
 }
 
 .zarnur-pdp__thumbs {
+  flex: 0 0 80px;
+  max-inline-size: 80px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -62,20 +66,19 @@
   position: relative;
   display: block;
   inline-size: 78px;
-  aspect-ratio: 3 / 4;
+  block-size: 104px;
   padding: 0;
-  border-radius: 16px;
-  border: 1.5px solid #dddddd;
-  background: #f6f4f0;
+  border-radius: 20px;
+  border: 1px solid #dddddd;
+  background: #ffffff;
   overflow: hidden;
   cursor: pointer;
   flex-shrink: 0;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.25s ease;
 }
 
 .zarnur-pdp__thumb-btn[aria-current="true"] {
-  border-color: var(--zp-navy);
-  border-width: 2px;
+  border-color: #555555;
 }
 
 .zarnur-pdp__thumb-btn img {
@@ -87,20 +90,24 @@
 
 .zarnur-pdp__stage {
   position: relative;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  inline-size: 100%;
+  padding: 10px;
   border-radius: 15px;
-  overflow: hidden;
-  background-color: #f6f4f0;
-  aspect-ratio: 3 / 4;
+  background-color: #ffffff;
+  box-shadow: rgb(50 50 93 / 0.18) 0 2px 6px -1px, rgb(0 0 0 / 0.2) 0 1px 3px -1px;
 }
 
 .zarnur-pdp__slides {
   display: flex;
   inline-size: 100%;
-  block-size: 100%;
+  aspect-ratio: 3 / 4;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
+  border-radius: 15px;
 }
 
 .zarnur-pdp__slides::-webkit-scrollbar {
@@ -112,6 +119,7 @@
   inline-size: 100%;
   block-size: 100%;
   scroll-snap-align: center;
+  cursor: zoom-in;
 }
 
 .zarnur-pdp__slide img,
@@ -120,112 +128,109 @@
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
+  border-radius: 15px;
 }
 
 .zarnur-pdp__badge {
   position: absolute;
-  inset-block-start: 14px;
-  inset-inline-start: 14px;
-  z-index: 2;
+  inset-block-start: 20px;
+  inset-inline-start: 20px;
+  z-index: 5;
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: 20px;
   background-color: #ffffff;
   color: #121212;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.7px;
+  line-height: 1.2;
+  letter-spacing: 0.5px;
   text-transform: uppercase;
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.14);
 }
 
+.zarnur-pdp__counter,
 .zarnur-pdp__zoom-btn {
-  position: absolute;
-  inset-block-end: 14px;
-  inset-inline-end: 14px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  border: 1px solid rgb(0 0 0 / 0.08);
-  background-color: rgb(255 255 255 / 0.92);
-  color: #121212;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
-}
-
-.zarnur-pdp__counter {
   display: none;
-  position: absolute;
-  inset-block-end: 14px;
-  inset-inline-start: 14px;
-  z-index: 2;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background-color: rgb(9 29 73 / 0.8);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
 }
 
 /* ==========================================
-   INFO COLUMN
+   RIGHT COLUMN: PRODUCT INFO
 ========================================== */
 
 .zarnur-pdp__info {
   display: flex;
   flex-direction: column;
-  gap: 16px;
   min-inline-size: 0;
 }
 
+/* 1. Title & Wishlist */
 .zarnur-pdp__title-row {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
+  margin-block: 4px 8px;
 }
 
 .zarnur-pdp__title {
   margin: 0;
   font-size: 24px;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.22;
   color: var(--zp-text);
 }
 
 .zarnur-pdp__wishlist-wrap {
-  flex: 0 0 auto;
+  flex: 0 0 34px;
+  inline-size: 34px;
+  block-size: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .zarnur-pdp__wishlist-wrap hdt-wishlist {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 40px;
-  block-size: 40px;
-  border-radius: 50%;
-  border: 1px solid var(--zp-border);
-  background-color: #ffffff;
-  color: var(--zp-navy);
+  inline-size: 34px;
+  block-size: 34px;
+  color: #202020;
   cursor: pointer;
 }
 
-/* Price & Savings */
+.zarnur-pdp__wishlist-wrap svg {
+  inline-size: 26px;
+  block-size: 26px;
+}
+
+/* Rating Summary (Hidden if 0 reviews) */
+.zarnur-pdp__rating-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-end: 6px;
+  font-size: 13.5px;
+  color: #333333;
+}
+
+.zarnur-pdp__rating-stars {
+  color: var(--zp-gold);
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+/* 2. Price & Savings */
 .zarnur-pdp__price-box {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  margin-block: 8px 14px;
 }
 
 .zarnur-pdp__price-line {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
+  margin-block-end: 4px;
 }
 
 .zarnur-pdp__discount-pill {
@@ -243,63 +248,97 @@
 .zarnur-pdp__price {
   font-size: 24px;
   font-weight: 700;
-  color: #161616;
-  line-height: 1.2;
+  line-height: 24px;
+  color: #212121;
+  padding-inline-end: 4px;
+}
+
+.zarnur-pdp__compare-wrap {
+  font-size: 14px;
+  font-weight: 400;
+  color: #212121;
+  opacity: 0.69;
 }
 
 .zarnur-pdp__compare {
-  font-size: 15px;
-  color: #777777;
   text-decoration: line-through;
 }
 
 .zarnur-pdp__tax-note {
-  font-size: 12.5px;
+  font-size: 12px;
+  font-weight: 400;
   color: var(--zp-muted);
+  opacity: 0.85;
+  padding-inline-start: 2px;
 }
 
 .zarnur-pdp__savings {
-  font-size: 13.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 4px;
+  color: var(--zp-save);
+  font-size: 13px;
   font-weight: 600;
-  color: var(--zp-green);
 }
 
-/* Variants */
+/* 3. Variant Swatches / Options */
 .zarnur-pdp__variants {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  margin-block: 6px 14px;
 }
 
 .zarnur-pdp__option-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   margin-block-end: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  color: var(--zp-text);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--zp-navy);
+}
+
+.zarnur-pdp__option-header strong {
+  font-weight: 700;
+  color: #121212;
 }
 
 .zarnur-pdp__option-values {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
+}
+
+.zarnur-pdp__swatch-btn {
+  position: relative;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #e0e0e0;
+  background-color: var(--swatch-color, #d7b663);
+  cursor: pointer;
+}
+
+.zarnur-pdp__swatch-btn[aria-pressed="true"] {
+  border-color: var(--zp-navy);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--zp-navy);
+}
+
+.zarnur-pdp__swatch-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .zarnur-pdp__option-btn {
-  min-block-size: 38px;
+  min-block-size: 36px;
   padding: 6px 14px;
   border-radius: 7px;
-  border: 1px solid #d7d2c8;
+  border: 1px solid #d9d4cb;
   background-color: #ffffff;
   color: var(--zp-text);
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .zarnur-pdp__option-btn[aria-pressed="true"] {
@@ -308,19 +347,16 @@
   color: #ffffff;
 }
 
-.zarnur-pdp__option-btn:disabled {
-  opacity: 0.45;
-  text-decoration: line-through;
-  cursor: not-allowed;
-}
-
-/* 4-Item Highlights */
+/* 4. 4-Item Value Props Box (Peora white rounded card) */
 .zarnur-pdp__highlights {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  padding-block: 12px;
-  border-block: 1px solid var(--zp-border);
+  gap: 6px;
+  margin-block: 14px 18px;
+  padding: 12px 8px;
+  background-color: #ffffff;
+  border: 1px solid var(--zp-border);
+  border-radius: 10px;
 }
 
 .zarnur-pdp__highlight {
@@ -329,23 +365,28 @@
   align-items: center;
   text-align: center;
   gap: 6px;
-  font-size: 11.5px;
-  font-weight: 500;
-  line-height: 1.3;
-  color: var(--zp-text);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #333333;
 }
 
 .zarnur-pdp__highlight svg {
-  inline-size: 22px;
-  block-size: 22px;
-  color: var(--zp-gold);
+  inline-size: 24px;
+  block-size: 24px;
+  color: var(--zp-navy);
 }
 
-/* 50/50 CTA Buttons */
+/* 5. Action Buttons (50/50 Split on Desktop) */
 .zarnur-pdp__cta-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  display: flex;
+  gap: 16px;
+  margin-block: 18px 14px;
+}
+
+.zarnur-pdp__cta-row > * {
+  flex: 1 1 0;
+  min-inline-size: 0;
 }
 
 .zarnur-pdp__btn {
@@ -354,28 +395,28 @@
   justify-content: center;
   gap: 8px;
   inline-size: 100%;
-  block-size: 52px;
+  block-size: 54px;
   padding-inline: 16px;
   border-radius: 7px;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 500;
   cursor: pointer;
   touch-action: manipulation;
   transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
 }
 
 .zarnur-pdp__btn--atc {
-  border: 1.5px solid var(--zp-navy);
-  background-color: #ffffff;
+  border: 1px solid var(--zp-navy);
+  background-color: transparent;
   color: var(--zp-navy);
 }
 
 .zarnur-pdp__btn--atc:hover:not(:disabled) {
-  background-color: var(--zp-gold-soft);
+  background-color: var(--zp-soft-bg);
 }
 
 .zarnur-pdp__btn--buy {
-  border: 1.5px solid var(--zp-navy);
+  border: 0;
   background-color: var(--zp-navy);
   color: #ffffff;
 }
@@ -392,13 +433,13 @@
 
 .zarnur-pdp__buy-now .shopify-payment-button__button {
   inline-size: 100% !important;
-  block-size: 52px !important;
-  min-block-size: 52px !important;
+  block-size: 54px !important;
+  min-block-size: 54px !important;
   border-radius: 7px !important;
   background-color: var(--zp-navy) !important;
   color: #ffffff !important;
-  font-size: 16px !important;
-  font-weight: 600 !important;
+  font-size: 17px !important;
+  font-weight: 500 !important;
   box-shadow: none !important;
 }
 
@@ -415,20 +456,37 @@
   cursor: not-allowed;
 }
 
-/* Pincode Checker */
+/* 6. Pincode Checker (Peora .psc-box) */
 .zarnur-pdp__pincode {
-  padding: 14px;
-  border-radius: 8px;
-  border: 1px solid var(--zp-border);
-  background-color: #fcfbfa;
+  margin-block: 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--zp-soft-border);
+  background-color: var(--zp-soft-bg);
+}
+
+.zarnur-pdp__pincode-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 10px;
+}
+
+.zarnur-pdp__pincode-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  background-color: rgb(178 139 53 / 0.16);
+  color: var(--zp-gold);
 }
 
 .zarnur-pdp__pincode-label {
-  display: block;
-  margin-block-end: 8px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--zp-text);
+  color: var(--zp-navy);
 }
 
 .zarnur-pdp__pincode-form {
@@ -439,20 +497,21 @@
 .zarnur-pdp__pincode-input {
   flex: 1 1 auto;
   min-inline-size: 0;
-  block-size: 40px;
+  block-size: 42px;
   padding-inline: 12px;
-  border-radius: 6px;
-  border: 1px solid #d5cfc5;
+  border-radius: 7px;
+  border: 1px solid var(--zp-soft-border);
   background-color: #ffffff;
-  font-size: 14px;
-  color: var(--zp-text);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--zp-navy);
 }
 
 .zarnur-pdp__pincode-btn {
   flex: 0 0 auto;
-  block-size: 40px;
+  block-size: 42px;
   padding-inline: 18px;
-  border-radius: 6px;
+  border-radius: 7px;
   border: 1px solid var(--zp-navy);
   background-color: var(--zp-navy);
   color: #ffffff;
@@ -476,18 +535,23 @@
   color: #c62828;
 }
 
-/* Offers List */
-.zarnur-pdp__offers {
+/* 7. Offers Box (Peora .offer-box wrapper + .offer-item cards) */
+.zarnur-pdp__offers-box {
+  margin-block: 16px 20px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--zp-soft-border);
+  background-color: var(--zp-soft-bg);
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
 .zarnur-pdp__offer {
-  border: 1px solid var(--zp-gold-border);
+  border: 1px solid var(--zp-soft-border);
   border-radius: 8px;
-  background-color: var(--zp-gold-soft);
-  padding: 10px 14px;
+  background-color: #ffffff;
+  padding: 11px 14px;
 }
 
 .zarnur-pdp__offer summary {
@@ -497,24 +561,51 @@
   gap: 10px;
   list-style: none;
   cursor: pointer;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--zp-navy);
 }
 
 .zarnur-pdp__offer summary::-webkit-details-marker {
   display: none;
 }
 
-.zarnur-pdp__offer-summary-left {
+.zarnur-pdp__offer-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  min-inline-size: 0;
+}
+
+.zarnur-pdp__offer-icon {
+  flex: 0 0 auto;
+  color: var(--zp-gold);
+}
+
+.zarnur-pdp__offer-title {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--zp-navy);
+  line-height: 1.25;
+}
+
+.zarnur-pdp__offer-sub {
+  display: block;
+  font-size: 11.5px;
+  color: #666666;
+  margin-block-start: 2px;
+  line-height: 1.3;
 }
 
 .zarnur-pdp__offer-chevron {
+  flex: 0 0 22px;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: 50%;
+  background-color: var(--zp-soft-bg);
+  color: var(--zp-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition: transform 0.2s ease;
-  flex-shrink: 0;
 }
 
 .zarnur-pdp__offer[open] .zarnur-pdp__offer-chevron {
@@ -527,14 +618,17 @@
   justify-content: space-between;
   gap: 10px;
   margin-block-start: 10px;
-  padding-block-start: 10px;
-  border-block-start: 1px dashed var(--zp-gold-border);
-  font-size: 13px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  border: 1px dashed var(--zp-gold);
+  background-color: var(--zp-soft-bg);
+  font-size: 12.5px;
+  color: var(--zp-navy);
 }
 
 .zarnur-pdp__copy-btn {
   padding: 4px 12px;
-  border-radius: 5px;
+  border-radius: 4px;
   border: 1px solid var(--zp-navy);
   background-color: #ffffff;
   color: var(--zp-navy);
@@ -543,29 +637,28 @@
   cursor: pointer;
 }
 
-/* Complete the Look */
+/* 8. Complete the Look (Peora 3-card strip) */
 .zarnur-pdp__ctl {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  margin-block: 16px 20px;
 }
 
 .zarnur-pdp__ctl-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-block-end: 12px;
 }
 
 .zarnur-pdp__ctl-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--zp-navy);
 }
 
 .zarnur-pdp__ctl-link {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--zp-gold);
   text-decoration: none;
 }
@@ -581,8 +674,7 @@
   flex-direction: column;
   border: 1px solid var(--zp-border);
   border-radius: 8px;
-  padding: 8px;
-  gap: 6px;
+  overflow: hidden;
   background-color: #ffffff;
 }
 
@@ -590,8 +682,6 @@
   display: block;
   inline-size: 100%;
   aspect-ratio: 1 / 1;
-  border-radius: 6px;
-  overflow: hidden;
   background-color: #f6f4f0;
 }
 
@@ -602,139 +692,171 @@
   object-fit: cover;
 }
 
+.zarnur-pdp__ctl-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding: 8px;
+  gap: 6px;
+}
+
 .zarnur-pdp__ctl-name {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.3;
-  color: var(--zp-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #333333;
   display: -webkit-box;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  line-clamp: 1;
+  line-clamp: 2;
   overflow: hidden;
   text-decoration: none;
 }
 
+.zarnur-pdp__ctl-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-block-start: auto;
+}
+
 .zarnur-pdp__ctl-price {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--zp-navy);
 }
 
 .zarnur-pdp__ctl-add {
-  inline-size: 100%;
-  min-block-size: 30px;
-  border-radius: 5px;
-  border: 1px solid var(--zp-gold-border);
-  background-color: var(--zp-gold-soft);
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--zp-soft-border);
+  background-color: var(--zp-soft-bg);
   color: var(--zp-navy);
-  font-size: 12px;
-  font-weight: 600;
-  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
   text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-/* Trust Box */
+/* 9. Trust Badges Row (Peora .trust-wrapper) */
 .zarnur-pdp__trust-card {
-  border: 1px solid var(--zp-border);
+  margin-block-start: 10px;
+  padding: 14px 8px;
   border-radius: 10px;
-  padding: 14px;
-  background-color: #faf7f2;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  background-color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .zarnur-pdp__trust-item {
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.25;
-  color: var(--zp-navy);
+  color: rgb(33 33 33 / 0.78);
 }
 
-.zarnur-pdp__trust-item svg {
-  inline-size: 20px;
-  block-size: 20px;
-  color: var(--zp-gold);
+.zarnur-pdp__trust-circle {
+  inline-size: 46px;
+  block-size: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--zp-soft-border);
+  background-color: var(--zp-soft-bg);
+  color: var(--zp-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zarnur-pdp__trust-circle svg {
+  inline-size: 22px;
+  block-size: 22px;
 }
 
 /* ==========================================
-   DETAILS TABS (Desktop) & ACCORDION (Mobile)
+   BELOW HERO: TABS (Desktop) & ACCORDIONS (Mobile)
 ========================================== */
 
 .zarnur-pdp__details-section {
-  margin-block-start: 44px;
+  margin-block-start: 48px;
   padding-block-start: 28px;
-  border-block-start: 1px solid var(--zp-border);
 }
 
 .zarnur-pdp__tabs-nav {
   display: flex;
   justify-content: center;
-  gap: 24px;
-  border-block-end: 1px solid var(--zp-border);
-  margin-block-end: 24px;
+  gap: 16px;
+  margin-block-end: 26px;
 }
 
 .zarnur-pdp__tab-btn {
-  min-inline-size: 180px;
-  padding: 12px 16px;
+  min-inline-size: 230px;
+  padding: 0 0 10px;
   border: 0;
   border-block-end: 2px solid transparent;
   background: transparent;
-  color: var(--zp-muted);
-  font-size: 18px;
-  font-weight: 500;
+  color: #212121;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 27px;
+  text-transform: capitalize;
   cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .zarnur-pdp__tab-btn[aria-selected="true"] {
-  color: var(--zp-navy);
-  border-block-end-color: var(--zp-navy);
+  border-block-end-color: #212121;
   font-weight: 600;
 }
 
 .zarnur-pdp__tab-panel {
-  max-inline-size: 920px;
+  max-inline-size: 1080px;
   margin-inline: auto;
-  font-size: 15px;
-  line-height: 1.7;
-  color: #3a3a3a;
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: #333333;
 }
 
 .zarnur-pdp__tab-panel[hidden] {
   display: none;
 }
 
-.zarnur-pdp__spec-table {
-  inline-size: 100%;
-  border-collapse: collapse;
-  margin-block-start: 20px;
-  font-size: 14px;
+.zarnur-pdp__details-heading {
+  margin: 24px 0 18px;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #222222;
 }
 
-.zarnur-pdp__spec-table th,
-.zarnur-pdp__spec-table td {
-  padding: 10px 14px;
-  border: 1px solid var(--zp-border);
-  text-align: left;
+.zarnur-pdp__spec-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 28px;
+  margin-block-start: 16px;
 }
 
-.zarnur-pdp__spec-table th {
-  inline-size: 36%;
-  background-color: #faf7f2;
-  font-weight: 600;
-  color: var(--zp-navy);
+.zarnur-pdp__spec-item {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #212121;
+}
+
+.zarnur-pdp__spec-item span {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--zp-muted);
+  margin-block-end: 2px;
 }
 
 .zarnur-pdp__mobile-accordions {
@@ -749,19 +871,20 @@
   border: 0;
   border-radius: 14px;
   background-color: #ffffff;
-  box-shadow: 0 20px 50px rgb(0 0 0 / 0.3);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.35);
 }
 
 .zarnur-pdp__lightbox::backdrop {
-  background-color: rgb(9 29 73 / 0.72);
+  background-color: rgb(0 0 0 / 0.85);
+  backdrop-filter: blur(6px);
 }
 
 .zarnur-pdp__lightbox-close {
   position: absolute;
   inset-block-start: 10px;
   inset-inline-end: 10px;
-  inline-size: 36px;
-  block-size: 36px;
+  inline-size: 38px;
+  block-size: 38px;
   border-radius: 50%;
   border: 1px solid var(--zp-border);
   background-color: #ffffff;
@@ -773,56 +896,130 @@
 .zarnur-pdp__lightbox img {
   display: block;
   inline-size: 100%;
-  max-block-size: 82dvh;
+  max-block-size: 84dvh;
   object-fit: contain;
   border-radius: 10px;
 }
 
-/* Mobile Sticky Bottom Bar */
+/* Mobile Fixed Sticky Bottom Bar */
 .zarnur-pdp__sticky-bar {
   display: none;
 }
 
+/* ==========================================
+   MOBILE STYLES (<= 767px, Peora-matched)
+========================================== */
+
 @media (max-width: 767px) {
   .zarnur-pdp {
-    padding-block: 16px 32px;
+    padding-block: 10px 32px;
   }
   .zarnur-pdp__container {
     max-inline-size: calc(100% - 24px);
   }
   .zarnur-pdp__layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
+    gap: 14px;
   }
   .zarnur-pdp__gallery {
     position: static;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    display: block;
   }
   .zarnur-pdp__thumbs {
     order: 2;
+    display: flex;
     flex-direction: row;
+    max-inline-size: none;
     max-block-size: none;
+    gap: 8px;
+    padding: 10px 0 4px;
     overflow-x: auto;
   }
   .zarnur-pdp__thumb-btn {
-    inline-size: 72px;
-    aspect-ratio: 1 / 1;
-    border-radius: 10px;
+    flex: 0 0 62px;
+    inline-size: 62px;
+    block-size: 62px;
+    border-radius: 8px;
+    border: 1.5px solid #e8e8e8;
+    background-color: #f9f9f9;
+  }
+  .zarnur-pdp__thumb-btn[aria-current="true"] {
+    border-color: var(--zp-navy);
+    box-shadow: 0 0 0 1px var(--zp-navy);
+  }
+  .zarnur-pdp__stage {
+    padding: 0;
+    box-shadow: none;
+    border-radius: 12px;
+  }
+  .zarnur-pdp__badge {
+    inset-block-start: 10px;
+    inset-inline-start: 10px;
+    font-size: 10px;
+    padding: 3px 9px;
   }
   .zarnur-pdp__counter {
     display: inline-flex;
+    position: absolute;
+    inset-block-start: 14px;
+    inset-inline-end: 14px;
+    z-index: 5;
+    padding: 4px 9px;
+    border-radius: 14px;
+    background-color: rgb(0 0 0 / 0.55);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    backdrop-filter: blur(4px);
+  }
+  .zarnur-pdp__zoom-btn {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 14px;
+    transform: translateY(-50%);
+    z-index: 5;
+    inline-size: 38px;
+    block-size: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: #ffffff;
+    color: #333333;
+    font-size: 8px;
+    font-weight: 700;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.16);
+    cursor: pointer;
   }
   .zarnur-pdp__title {
-    font-size: 20px;
+    font-size: 22px;
+    line-height: 1.24;
   }
-  .zarnur-pdp__highlights {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+  /* Hide inline CTA row on mobile — Peora uses the fixed bottom sticky bar */
+  .zarnur-pdp__cta-row {
+    display: none;
   }
   .zarnur-pdp__trust-card {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    overflow-x: auto;
+    justify-content: flex-start;
+    gap: 14px;
+    padding-inline: 2px;
+    scrollbar-width: none;
+  }
+  .zarnur-pdp__trust-card::-webkit-scrollbar {
+    display: none;
+  }
+  .zarnur-pdp__trust-item {
+    flex: 0 0 78px;
+    font-size: 10.5px;
+  }
+  .zarnur-pdp__trust-circle {
+    inline-size: 38px;
+    block-size: 38px;
   }
   .zarnur-pdp__tabs-desktop {
     display: none;
@@ -840,9 +1037,9 @@
     align-items: center;
     justify-content: space-between;
     padding-block: 14px;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 600;
-    color: var(--zp-navy);
+    color: #212121;
     list-style: none;
     cursor: pointer;
   }
@@ -851,37 +1048,53 @@
   }
   .zarnur-pdp__mobile-acc-body {
     padding-block-end: 16px;
-    font-size: 14px;
+    font-size: 13.5px;
     line-height: 1.65;
     color: #3a3a3a;
+  }
+  .zarnur-pdp__spec-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
+  .zarnur-pdp__spec-item {
+    font-size: 13px;
   }
   .zarnur-pdp__sticky-bar {
     position: fixed;
     inset-block-end: 0;
     inset-inline: 0;
-    z-index: 40;
-    display: grid;
-    grid-template-columns: auto 1fr 1fr;
+    z-index: 50;
+    display: flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 12px;
+    block-size: 62px;
+    padding: 8px 12px;
     background-color: #ffffff;
-    border-block-start: 1px solid var(--zp-border);
-    box-shadow: 0 -4px 16px rgb(0 0 0 / 0.1);
-  }
-  .zarnur-pdp__sticky-bar[hidden] {
-    display: none;
+    box-shadow: 0 -3px 12px rgb(0 0 0 / 0.1);
   }
   .zarnur-pdp__sticky-cod {
-    font-size: 11px;
+    flex: 0 0 54px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 2px;
+    font-size: 9px;
     font-weight: 700;
-    color: var(--zp-green);
-    line-height: 1.2;
-    max-inline-size: 68px;
+    line-height: 1.1;
+    color: var(--zp-navy);
   }
   .zarnur-pdp__sticky-bar .zarnur-pdp__btn {
-    block-size: 42px;
-    font-size: 13.5px;
+    flex: 1 1 0;
+    block-size: 46px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 8px;
     padding-inline: 10px;
+  }
+  .zarnur-pdp__sticky-bar .zarnur-pdp__btn--atc {
+    background-color: var(--zp-soft-bg);
+    border: 1px solid var(--zp-soft-border);
+    color: var(--zp-navy);
   }
 }

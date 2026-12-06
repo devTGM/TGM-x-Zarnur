@@ -6,25 +6,25 @@
         "offer_1": {
           "type": "offer",
           "settings": {
-            "title": "Get ₹300 Off on orders above ₹1,999",
-            "code": "ZARNUR300",
-            "detail": "Applicable on all jewellery"
+            "title": "Get ₹300 Off",
+            "subtitle": "on orders above ₹1,999",
+            "code": "ZARNUR300"
           }
         },
         "offer_2": {
           "type": "offer",
           "settings": {
-            "title": "Get ₹600 Off on orders above ₹2,999",
-            "code": "ZARNUR600",
-            "detail": "Save more on festive sets"
+            "title": "Get ₹600 Off",
+            "subtitle": "on orders above ₹2,999",
+            "code": "ZARNUR600"
           }
         },
         "offer_3": {
           "type": "offer",
           "settings": {
-            "title": "Get ₹1,000 Off on orders above ₹5,000",
-            "code": "ZARNUR1000",
-            "detail": "Best value bridal & gifting offer"
+            "title": "Get ₹1,000 Off",
+            "subtitle": "on orders above ₹5,000",
+            "code": "ZARNUR1000"
           }
         }
       },
