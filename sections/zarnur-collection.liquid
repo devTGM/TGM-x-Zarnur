@@ -73,7 +73,7 @@
     align-items: center;
     gap: 8px;
     padding: 9px 14px;
-    border-radius: 6px;
+    border-radius: 8px;
     border: 1px solid var(--zc-border);
     background-color: #ffffff;
     color: var(--zc-navy);
@@ -199,7 +199,7 @@
   #zarnur-collection-{{ section.id }} .zc-sort-select {
     min-block-size: 38px;
     padding: 6px 28px 6px 12px;
-    border-radius: 6px;
+    border-radius: 8px;
     border: 1px solid var(--zc-border);
     background-color: #ffffff;
     color: var(--zc-navy);
@@ -314,12 +314,40 @@
     #zarnur-collection-{{ section.id }} .zc-container {
       inline-size: calc(100% - 24px);
     }
+    #zarnur-collection-{{ section.id }} .zc-header {
+      margin-block: 4px 18px;
+    }
     #zarnur-collection-{{ section.id }} .zc-toolbar {
-      flex-direction: column;
-      align-items: stretch;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 8px;
+      padding-block-end: 12px;
+    }
+    #zarnur-collection-{{ section.id }} .zc-filters-list {
+      gap: 8px;
+      flex: 1 1 auto;
+    }
+    #zarnur-collection-{{ section.id }} .zc-filter-pill > summary {
+      padding: 7px 11px;
+      font-size: 13px;
+      min-block-size: 36px;
     }
     #zarnur-collection-{{ section.id }} .zc-sort-wrap {
-      justify-content: space-between;
+      justify-content: flex-start;
+      gap: 6px;
+    }
+    #zarnur-collection-{{ section.id }} .zc-sort-label {
+      font-size: 12.5px;
+    }
+    #zarnur-collection-{{ section.id }} .zc-sort-select {
+      min-block-size: 36px;
+      padding: 5px 26px 5px 10px;
+      font-size: 13px;
+    }
+    #zarnur-collection-{{ section.id }} .zc-subbar {
+      padding-block: 10px 14px;
     }
     #zarnur-collection-{{ section.id }} .zc-grid {
       grid-template-columns: repeat({{ section.settings.cols_mobile }}, minmax(0, 1fr));
