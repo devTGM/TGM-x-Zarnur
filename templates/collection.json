@@ -8,7 +8,7 @@
         "enable_sorting": true,
         "products_per_page": 24,
         "cols_desktop": 5,
-        "cols_mobile": 2,
+        "cols_mobile": "2",
         "show_discount": true,
         "bg_color": "#FFFFFF",
         "btn_bg": "#FAF5EB",
