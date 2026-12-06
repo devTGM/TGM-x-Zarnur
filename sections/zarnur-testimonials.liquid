@@ -273,11 +273,12 @@
               <a
                 href="{{ target_prod.url | default: block.settings.collection.url | default: routes.all_products_collection_url }}"
                 class="zarnur-tm-card__media"
+                data-tm-media
                 aria-label="{{ block.settings.category | default: target_prod.title | escape }}"
               >
                 {%- if review_img != blank -%}
                   {%- assign tm_alt = block.settings.category | default: target_prod.title | escape -%}
-                  {{ review_img | image_url: width: 720 | image_tag: loading: 'lazy', widths: '320, 480, 720', sizes: '(max-width: 749px) 82vw, 25vw', alt: tm_alt, data-tm-img: '' }}
+                  {{ review_img | image_url: width: 720 | image_tag: loading: 'lazy', widths: '320, 480, 720', sizes: '(max-width: 749px) 82vw, 25vw', alt: tm_alt }}
                 {%- endif -%}
                 {%- if block.settings.category != blank -%}
                   <span class="zarnur-tm-card__cat">{{ block.settings.category | escape }}</span>
@@ -407,7 +408,7 @@
       var authorTarget = card.querySelector('[data-tm-author]');
       var starsTarget = card.querySelector('[data-tm-stars]');
       var verifiedTarget = card.querySelector('[data-tm-verified]');
-      var imgTarget = card.querySelector('[data-tm-img]');
+      var imgTarget = card.querySelector('[data-tm-media] img');
 
       if (quoteTarget) quoteTarget.textContent = '\u201C' + bodyText + '\u201D';
       if (authorTarget && authorText) authorTarget.textContent = authorText;
@@ -579,17 +580,18 @@
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Custom photo (optional)"
+          "label": "Custom photo"
         },
         {
           "type": "product",
           "id": "product",
-          "label": "Specific reviewed product (optional — auto-picks reviewed item from collection if empty)"
+          "label": "Specific product",
+          "info": "Leave blank to auto-pick a reviewed product from the category collection."
         },
         {
           "type": "collection",
           "id": "collection",
-          "label": "Category collection (auto-loads genuine Judge.me review)"
+          "label": "Category collection"
         },
         {
           "type": "text",
@@ -600,7 +602,7 @@
         {
           "type": "range",
           "id": "rating",
-          "label": "Fallback rating (only used with custom review)",
+          "label": "Fallback rating",
           "min": 1,
           "max": 5,
           "step": 1,
@@ -609,12 +611,14 @@
         {
           "type": "textarea",
           "id": "quote",
-          "label": "Custom review override (leave blank to auto-load genuine Judge.me review)"
+          "label": "Custom review",
+          "info": "Leave blank to load a genuine Judge.me review."
         },
         {
           "type": "text",
           "id": "author",
-          "label": "Custom reviewer name (leave blank to auto-load from Judge.me)"
+          "label": "Custom author",
+          "info": "Leave blank to load reviewer name from Judge.me."
         }
       ]
     }

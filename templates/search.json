@@ -11,6 +11,7 @@
   "sections": {
     "collections_list_simple_4yRUED": {
       "type": "top-list-collections",
+      "disabled": true,
       "settings": {
         "show_type": "all",
         "menu": "footer",
@@ -81,7 +82,7 @@
         "enable_sorting": true,
         "enable_filtering": true,
         "price_behavior": "auto",
-        "enable_num_cols_selector": true,
+        "enable_num_cols_selector": false,
         "full_width": false,
         "color_scheme": "scheme-1",
         "pd": ",,20px,",

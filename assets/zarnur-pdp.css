@@ -469,6 +469,12 @@
   display: block;
   inline-size: 100%;
   margin: 0 !important;
+  padding-block-start: 0 !important;
+}
+
+.zarnur-pdp__buy-now > * {
+  margin-block-start: 0 !important;
+  padding-block-start: 0 !important;
 }
 
 .zarnur-pdp__buy-now .shopify-payment-button__button,
@@ -738,16 +744,20 @@
 }
 
 .zarnur-pdp__ctl-img {
+  position: relative;
   display: block;
   inline-size: 100%;
   aspect-ratio: 3 / 4;
+  overflow: hidden;
   background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f5efe4 100%);
 }
 
 .zarnur-pdp__ctl-img img {
+  position: absolute;
+  inset: 0;
   display: block;
   inline-size: 100%;
-  block-size: 100%;
+  block-size: 100% !important;
   object-fit: cover;
 }
 
