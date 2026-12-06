@@ -88,7 +88,7 @@
     {%- endif -%}
 
     <div class="zarnur-carousel__viewport">
-      <div class="zarnur-carousel__nav">
+      <div class="zarnur-carousel__nav" data-carousel-nav>
         <button
           type="button"
           class="zarnur-carousel__arrow"
@@ -123,7 +123,7 @@
                 card_product: prod,
                 section_id: section.id,
                 show_discount: section.settings.show_discount,
-                card_radius: 10
+                card_radius: 12
               -%}
             </div>
             {%- assign rendered_count = rendered_count | plus: 1 -%}
@@ -170,13 +170,15 @@
     var nextBtn = root.querySelector('[data-carousel-next]');
     if (!track || !prevBtn || !nextBtn) return;
 
+    var navWrap = root.querySelector('[data-carousel-nav]');
     function stepWidth() {
       var firstSlide = track.querySelector('.zarnur-carousel__slide');
-      return firstSlide ? firstSlide.getBoundingClientRect().width + 18 : track.clientWidth * 0.75;
+      return firstSlide ? firstSlide.getBoundingClientRect().width + 20 : track.clientWidth * 0.75;
     }
 
     function updateButtons() {
       var maxScroll = track.scrollWidth - track.clientWidth - 2;
+      if (navWrap) navWrap.hidden = maxScroll <= 2;
       prevBtn.disabled = track.scrollLeft <= 2;
       nextBtn.disabled = track.scrollLeft >= maxScroll;
     }

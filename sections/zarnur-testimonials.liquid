@@ -19,16 +19,22 @@
     block-size: 100%;
     background-color: var(--ztm-card-bg);
     border: 1px solid var(--ztm-card-border);
-    border-radius: 12px;
+    border-radius: 14px;
     overflow: hidden;
-    box-shadow: 0 3px 12px rgb(0 0 0 / 0.05);
+    box-shadow: var(--z-shadow-soft, 0 3px 12px rgb(9 29 73 / 0.05));
+    font-family: var(--z-font-ui, 'Poppins', sans-serif);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  #zarnur-testimonials-{{ section.id }} .zarnur-tm-card:hover {
+    box-shadow: var(--z-shadow-lift, 0 10px 26px rgb(9 29 73 / 0.09));
   }
 
   #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__media {
     position: relative;
     inline-size: 100%;
-    aspect-ratio: 4 / 3;
-    background-color: #f3ede4;
+    aspect-ratio: 4 / 5;
+    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f3ede4 100%);
     overflow: hidden;
   }
 
@@ -37,6 +43,7 @@
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
+    object-position: center 20%;
   }
 
   #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__placeholder {
@@ -47,30 +54,32 @@
     block-size: 100%;
     background: linear-gradient(135deg, #091d49 0%, #1d356b 65%, #b28b35 100%);
     color: #f5d98e;
-    font-size: 28px;
+    font-size: 1.75rem;
     font-weight: 700;
-    letter-spacing: 1px;
+    letter-spacing: 0.04em;
   }
 
   #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__cat {
     position: absolute;
     inset-block-end: 10px;
     inset-inline-start: 10px;
-    padding: 4px 10px;
+    padding: 4px 11px;
     border-radius: 999px;
-    background-color: rgb(255 255 255 / 0.94);
+    background-color: rgb(255 255 255 / 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgb(178 139 53 / 0.28);
     color: #091d49;
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 600;
-    letter-spacing: 0.4px;
-    box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
+    letter-spacing: 0.03em;
+    box-shadow: 0 2px 8px rgb(9 29 73 / 0.12);
   }
 
   #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__body {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    padding: 16px;
+    padding: 16px 18px;
     gap: 10px;
     text-align: left;
   }
@@ -78,18 +87,20 @@
   #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__stars {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 3px;
     color: var(--ztm-star);
-    font-size: 15px;
+    font-size: 0.9375rem;
     line-height: 1;
   }
 
   #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__quote {
     margin: 0;
-    color: #2b2b2b;
-    font-size: 14px;
-    line-height: 1.55;
+    color: #2f2e2b;
+    font-size: 0.84375rem;
+    font-weight: 400;
+    line-height: 1.6;
     flex: 1 1 auto;
+    text-wrap: pretty;
   }
 
   #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__footer {
@@ -103,14 +114,15 @@
 
   #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__author {
     margin: 0;
-    font-size: 13.5px;
+    font-family: var(--z-font-display, Lora, serif);
+    font-size: 0.875rem;
     font-weight: 600;
     color: #091d49;
   }
 
   #zarnur-testimonials-{{ section.id }} .zarnur-tm-card__verified {
-    font-size: 11.5px;
-    color: #2e7d32;
+    font-size: 0.6875rem;
+    color: #1e6b34;
     font-weight: 600;
     white-space: nowrap;
   }
@@ -144,7 +156,7 @@
     {%- endif -%}
 
     <div class="zarnur-carousel__viewport">
-      <div class="zarnur-carousel__nav">
+      <div class="zarnur-carousel__nav" data-carousel-nav>
         <button
           type="button"
           class="zarnur-carousel__arrow"
@@ -233,8 +245,10 @@
       return firstSlide ? firstSlide.getBoundingClientRect().width + 18 : track.clientWidth * 0.75;
     }
 
+    var navWrap = root.querySelector('[data-carousel-nav]');
     function updateButtons() {
       var maxScroll = track.scrollWidth - track.clientWidth - 2;
+      if (navWrap) navWrap.hidden = maxScroll <= 2;
       prevBtn.disabled = track.scrollLeft <= 2;
       nextBtn.disabled = track.scrollLeft >= maxScroll;
     }

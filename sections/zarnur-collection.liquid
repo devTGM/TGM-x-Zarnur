@@ -14,6 +14,7 @@
     --zarnur-btn-hover-text: {{ section.settings.btn_hover_text }};
     background-color: var(--zc-bg);
     padding-block: 28px 56px;
+    font-family: var(--z-font-ui, 'Poppins', sans-serif);
   }
 
   #zarnur-collection-{{ section.id }} .zc-container {
@@ -28,7 +29,8 @@
 
   #zarnur-collection-{{ section.id }} .zc-title {
     margin: 0;
-    font-size: clamp(26px, 2.8vw, 36px);
+    font-family: var(--z-font-display, Lora, serif);
+    font-size: clamp(1.625rem, 1.25rem + 1.3vw, 2.25rem);
     font-weight: 500;
     line-height: 1.2;
     color: var(--zc-navy);

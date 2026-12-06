@@ -203,6 +203,14 @@
                         style="--swatch-color: {{ swatch_hex }};"
                         title="{{ value | escape }}"
                       ></button>
+                    {%- elsif option.values.size == 1 -%}
+                      <span
+                        class="zarnur-pdp__option-static"
+                        data-option-value="{{ value | escape }}"
+                        aria-pressed="true"
+                      >
+                        {{ value | escape }}
+                      </span>
                     {%- else -%}
                       <button
                         type="button"
@@ -223,31 +231,39 @@
         <!-- 4. 4-Item Value Props Card -->
         <div class="zarnur-pdp__highlights">
           <div class="zarnur-pdp__highlight">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-              <path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9L9.5 8z"></path>
-            </svg>
-            <span>Handcrafted<br>Design</span>
+            <span class="zarnur-pdp__highlight-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9L9.5 8z"></path>
+              </svg>
+            </span>
+            <span>Handcrafted Design</span>
           </div>
           <div class="zarnur-pdp__highlight">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-              <polygon points="6 3 18 3 22 9 12 21 2 9"></polygon>
-              <line x1="2" y1="9" x2="22" y2="9"></line>
-            </svg>
-            <span>Premium Pearl<br>&amp; Stones</span>
+            <span class="zarnur-pdp__highlight-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <polygon points="6 3 18 3 22 9 12 21 2 9"></polygon>
+                <line x1="2" y1="9" x2="22" y2="9"></line>
+              </svg>
+            </span>
+            <span>Premium Stones &amp; Pearls</span>
           </div>
           <div class="zarnur-pdp__highlight">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-              <polyline points="20 12 20 22 4 22 4 12"></polyline>
-              <rect x="2" y="7" width="20" height="5"></rect>
-              <line x1="12" y1="22" x2="12" y2="7"></line>
-            </svg>
-            <span>Perfect For<br>Gifting</span>
+            <span class="zarnur-pdp__highlight-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <polyline points="20 12 20 22 4 22 4 12"></polyline>
+                <rect x="2" y="7" width="20" height="5"></rect>
+                <line x1="12" y1="22" x2="12" y2="7"></line>
+              </svg>
+            </span>
+            <span>Ready For Gifting</span>
           </div>
           <div class="zarnur-pdp__highlight">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-              <path d="M12 21s-7-4.5-9-9.5A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9 5.5c-2 5-9 9.5-9 9.5z"></path>
-            </svg>
-            <span>Skin Friendly &amp;<br>Lightweight</span>
+            <span class="zarnur-pdp__highlight-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M12 21s-7-4.5-9-9.5A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9 5.5c-2 5-9 9.5-9 9.5z"></path>
+              </svg>
+            </span>
+            <span>Skin Friendly &amp; Light</span>
           </div>
         </div>
 
@@ -314,7 +330,7 @@
         {%- if offer_blocks.size > 0 -%}
           <div class="zarnur-pdp__offers-box" aria-label="Available offers">
             {%- for block in offer_blocks -%}
-              <details class="zarnur-pdp__offer" {{ block.shopify_attributes }}>
+              <details class="zarnur-pdp__offer"{% if forloop.first %} open{% endif %} {{ block.shopify_attributes }}>
                 <summary>
                   <span class="zarnur-pdp__offer-left">
                     <svg class="zarnur-pdp__offer-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -351,25 +367,111 @@
           </div>
         {%- endif -%}
 
-        <!-- 8. Complete the Look -->
+        <!-- 8. Complete the Look (Complementary Cross-Category Styling) -->
         {%- liquid
-          assign ctl_products = product.metafields.custom.complete_the_look.value
-          if ctl_products == blank and primary_collection != blank
-            assign ctl_products = primary_collection.products
+          assign ctl_metafield = product.metafields.custom.complete_the_look.value
+          assign ctl_view_url = primary_collection.url
+          assign ctl_seen_ids = ',' | append: product.id | append: ','
+          assign primary_handle = primary_collection.handle | default: ''
+
+          assign comp_handles = 'earrings,bangle-and-bracelet,rings'
+          if primary_handle contains 'earring'
+            assign comp_handles = 'necklace-sets,bangle-and-bracelet,rings'
+          elsif primary_handle contains 'bangle' or primary_handle contains 'bracelet'
+            assign comp_handles = 'necklace-sets,earrings,rings'
+          elsif primary_handle contains 'ring'
+            assign comp_handles = 'earrings,bangle-and-bracelet,necklace-sets'
           endif
+          assign comp_list = comp_handles | split: ','
         -%}
-        {%- if ctl_products != blank -%}
-          <div class="zarnur-pdp__ctl">
-            <div class="zarnur-pdp__ctl-head">
-              <h2 class="zarnur-pdp__ctl-title">Complete the Look</h2>
-              {%- if primary_collection != blank -%}
-                <a href="{{ primary_collection.url }}" class="zarnur-pdp__ctl-link">View All</a>
+        {%- capture ctl_cards -%}
+          {%- assign ctl_count = 0 -%}
+          {%- if ctl_metafield != blank -%}
+            {%- for item in ctl_metafield -%}
+              {%- assign id_token = ',' | append: item.id | append: ',' -%}
+              {%- if ctl_seen_ids contains id_token -%}{%- continue -%}{%- endif -%}
+              {%- assign ctl_seen_ids = ctl_seen_ids | append: item.id | append: ',' -%}
+              <div class="zarnur-pdp__ctl-card">
+                <a href="{{ item.url }}" class="zarnur-pdp__ctl-img">
+                  {%- if item.featured_image != blank -%}
+                    {{ item.featured_image | image_url: width: 320 | image_tag: loading: 'lazy', widths: '160, 320', sizes: '120px', alt: item.title }}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag }}
+                  {%- endif -%}
+                </a>
+                <div class="zarnur-pdp__ctl-info">
+                  <a href="{{ item.url }}" class="zarnur-pdp__ctl-name">{{ item.title | escape }}</a>
+                  <div class="zarnur-pdp__ctl-bottom">
+                    <span class="zarnur-pdp__ctl-price">{{ item.price | money }}</span>
+                    {%- if item.available and item.has_only_default_variant -%}
+                      <wrapp-hdt-pr-frm class="hdt-contents">
+                        {%- assign ctl_form_id = 'zarnur-ctl-' | append: section.id | append: '-' | append: item.id -%}
+                        {%- form 'product', item, id: ctl_form_id, class: 'hdt-product-form', novalidate: 'novalidate' -%}
+                          <input type="hidden" name="id" value="{{ item.selected_or_first_available_variant.id }}">
+                          <input type="hidden" name="quantity" value="1">
+                          <button type="submit" name="add" class="zarnur-pdp__ctl-add">Add +</button>
+                        {%- endform -%}
+                      </wrapp-hdt-pr-frm>
+                    {%- else -%}
+                      <a href="{{ item.url }}" class="zarnur-pdp__ctl-add">View</a>
+                    {%- endif -%}
+                  </div>
+                </div>
+              </div>
+              {%- assign ctl_count = ctl_count | plus: 1 -%}
+              {%- if ctl_count >= 3 -%}{%- break -%}{%- endif -%}
+            {%- endfor -%}
+          {%- else -%}
+            {%- for handle in comp_list -%}
+              {%- assign comp_col = collections[handle] -%}
+              {%- if comp_col != blank -%}
+                {%- for item in comp_col.products -%}
+                  {%- unless item.available -%}{%- continue -%}{%- endunless -%}
+                  {%- assign id_token = ',' | append: item.id | append: ',' -%}
+                  {%- if ctl_seen_ids contains id_token -%}{%- continue -%}{%- endif -%}
+                  {%- assign ctl_seen_ids = ctl_seen_ids | append: item.id | append: ',' -%}
+                  {%- if ctl_view_url == primary_collection.url -%}
+                    {%- assign ctl_view_url = comp_col.url -%}
+                  {%- endif -%}
+                  <div class="zarnur-pdp__ctl-card">
+                    <a href="{{ item.url }}" class="zarnur-pdp__ctl-img">
+                      {%- if item.featured_image != blank -%}
+                        {{ item.featured_image | image_url: width: 320 | image_tag: loading: 'lazy', widths: '160, 320', sizes: '120px', alt: item.title }}
+                      {%- else -%}
+                        {{ 'product-1' | placeholder_svg_tag }}
+                      {%- endif -%}
+                    </a>
+                    <div class="zarnur-pdp__ctl-info">
+                      <a href="{{ item.url }}" class="zarnur-pdp__ctl-name">{{ item.title | escape }}</a>
+                      <div class="zarnur-pdp__ctl-bottom">
+                        <span class="zarnur-pdp__ctl-price">{{ item.price | money }}</span>
+                        {%- if item.available and item.has_only_default_variant -%}
+                          <wrapp-hdt-pr-frm class="hdt-contents">
+                            {%- assign ctl_form_id = 'zarnur-ctl-' | append: section.id | append: '-' | append: item.id -%}
+                            {%- form 'product', item, id: ctl_form_id, class: 'hdt-product-form', novalidate: 'novalidate' -%}
+                              <input type="hidden" name="id" value="{{ item.selected_or_first_available_variant.id }}">
+                              <input type="hidden" name="quantity" value="1">
+                              <button type="submit" name="add" class="zarnur-pdp__ctl-add">Add +</button>
+                            {%- endform -%}
+                          </wrapp-hdt-pr-frm>
+                        {%- else -%}
+                          <a href="{{ item.url }}" class="zarnur-pdp__ctl-add">View</a>
+                        {%- endif -%}
+                      </div>
+                    </div>
+                  </div>
+                  {%- assign ctl_count = ctl_count | plus: 1 -%}
+                  {%- break -%}
+                {%- endfor -%}
               {%- endif -%}
-            </div>
-            <div class="zarnur-pdp__ctl-grid">
-              {%- assign ctl_count = 0 -%}
-              {%- for item in ctl_products -%}
-                {%- if item.id == product.id -%}{%- continue -%}{%- endif -%}
+              {%- if ctl_count >= 3 -%}{%- break -%}{%- endif -%}
+            {%- endfor -%}
+            {%- if ctl_count < 3 and primary_collection != blank -%}
+              {%- for item in primary_collection.products -%}
+                {%- if ctl_count >= 3 -%}{%- break -%}{%- endif -%}
+                {%- assign id_token = ',' | append: item.id | append: ',' -%}
+                {%- if ctl_seen_ids contains id_token -%}{%- continue -%}{%- endif -%}
+                {%- assign ctl_seen_ids = ctl_seen_ids | append: item.id | append: ',' -%}
                 <div class="zarnur-pdp__ctl-card">
                   <a href="{{ item.url }}" class="zarnur-pdp__ctl-img">
                     {%- if item.featured_image != blank -%}
@@ -398,8 +500,21 @@
                   </div>
                 </div>
                 {%- assign ctl_count = ctl_count | plus: 1 -%}
-                {%- if ctl_count >= 3 -%}{%- break -%}{%- endif -%}
               {%- endfor -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endcapture -%}
+        {%- assign ctl_cards_trimmed = ctl_cards | strip -%}
+        {%- if ctl_cards_trimmed != blank -%}
+          <div class="zarnur-pdp__ctl">
+            <div class="zarnur-pdp__ctl-head">
+              <h2 class="zarnur-pdp__ctl-title">Complete the Look</h2>
+              {%- if ctl_view_url != blank -%}
+                <a href="{{ ctl_view_url }}" class="zarnur-pdp__ctl-link">Explore Pairings &rarr;</a>
+              {%- endif -%}
+            </div>
+            <div class="zarnur-pdp__ctl-grid">
+              {{ ctl_cards_trimmed }}
             </div>
           </div>
         {%- endif -%}
@@ -481,7 +596,7 @@
               {{ product.type | escape }}
             </div>
           {%- endif -%}
-          {%- if current_variant.weight > 0 -%}
+          {%- if current_variant.weight > 0 and current_variant.weight != 450 -%}
             <div class="zarnur-pdp__spec-item">
               <span>Weight</span>
               {{ current_variant.weight | weight_with_unit }}
@@ -563,8 +678,8 @@
   </dialog>
 
   <!-- Mobile Fixed Bottom Bar (Always active on <= 767px like Peora) -->
-  <div class="zarnur-pdp__sticky-bar" data-pdp-sticky-bar>
-    <span class="zarnur-pdp__sticky-cod">
+  <div class="zarnur-pdp__sticky-bar{% unless current_variant.available %} zarnur-pdp__sticky-bar--soldout{% endunless %}" data-pdp-sticky-bar>
+    <span class="zarnur-pdp__sticky-cod"{% unless current_variant.available %} hidden{% endunless %} data-pdp-sticky-cod>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
         <rect x="2" y="6" width="13" height="10" rx="1"></rect>
         <path d="M15 9h4l3 3v4h-7V9z"></path>
@@ -574,9 +689,9 @@
       <span>COD<br>Available</span>
     </span>
     <button type="button" class="zarnur-pdp__btn zarnur-pdp__btn--atc" data-pdp-sticky-atc {% unless current_variant.available %}disabled{% endunless %}>
-      Add to Cart
+      {%- if current_variant.available -%}Add to Cart{%- else -%}Currently Sold Out{%- endif -%}
     </button>
-    <button type="button" class="zarnur-pdp__btn zarnur-pdp__btn--buy" data-pdp-buy-now-sticky {% unless current_variant.available %}disabled{% endunless %}>
+    <button type="button" class="zarnur-pdp__btn zarnur-pdp__btn--buy" data-pdp-buy-now-sticky{% unless current_variant.available %} hidden disabled{% endunless %}>
       Buy Now
     </button>
   </div>
@@ -681,6 +796,8 @@
     var skuEl = root.querySelector('[data-pdp-sku]');
     var atcBtn = root.querySelector('[data-pdp-atc]');
     var atcLabel = root.querySelector('[data-pdp-atc-label]');
+    var stickyBarEl = root.querySelector('[data-pdp-sticky-bar]');
+    var stickyCodEl = root.querySelector('[data-pdp-sticky-cod]');
     var stickyAtcBtn = root.querySelector('[data-pdp-sticky-atc]');
     var stickyBuyNowBtn = root.querySelector('[data-pdp-buy-now-sticky]');
     var buyNowWrap = root.querySelector('[data-pdp-buy-now-wrap]');
@@ -709,8 +826,16 @@
 
           if (variantInput) variantInput.value = matched.id;
           if (atcBtn) atcBtn.disabled = !matched.available;
-          if (stickyAtcBtn) stickyAtcBtn.disabled = !matched.available;
-          if (stickyBuyNowBtn) stickyBuyNowBtn.disabled = !matched.available;
+          if (stickyAtcBtn) {
+            stickyAtcBtn.disabled = !matched.available;
+            stickyAtcBtn.textContent = matched.available ? 'Add to Cart' : 'Currently Sold Out';
+          }
+          if (stickyBuyNowBtn) {
+            stickyBuyNowBtn.disabled = !matched.available;
+            stickyBuyNowBtn.hidden = !matched.available;
+          }
+          if (stickyCodEl) stickyCodEl.hidden = !matched.available;
+          if (stickyBarEl) stickyBarEl.classList.toggle('zarnur-pdp__sticky-bar--soldout', !matched.available);
           if (buyNowWrap) buyNowWrap.hidden = !matched.available;
           if (atcLabel) atcLabel.textContent = matched.available ? 'Add To Cart' : 'Sold Out';
 

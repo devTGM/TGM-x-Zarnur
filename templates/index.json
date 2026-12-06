@@ -283,7 +283,7 @@
         "cat_festive"
       ],
       "settings": {
-        "heading": "SHOP BY CATEGORY",
+        "heading": "Shop by Category",
         "collections": [
           "necklace-sets",
           "earrings",
@@ -324,7 +324,7 @@
       "type": "zarnur-collection-carousel",
       "settings": {
         "source_mode": "collection",
-        "collection": "new-arrivals",
+        "collection": "latest-collection",
         "heading": "New Arrivals",
         "dynamic_heading": false,
         "subheading": "Freshly crafted designs added to Zarnur",

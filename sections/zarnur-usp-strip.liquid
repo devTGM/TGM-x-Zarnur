@@ -6,8 +6,10 @@
     --zusp-text: {{ section.settings.text_color }};
     --zusp-icon: {{ section.settings.icon_color }};
     --zusp-border: {{ section.settings.border_color }};
-    background-color: var(--zusp-bg);
+    background: linear-gradient(90deg var(--in-oklab, ), #fdfbf7 0%, var(--zusp-card-bg) 50%, #fdfbf7 100%);
+    border-block: 1px solid var(--zusp-border);
     padding-block: {{ section.settings.pad_y }}px;
+    font-family: var(--z-font-ui, 'Poppins', sans-serif);
   }
 
   .zarnur-usp-strip__banner {
@@ -25,17 +27,14 @@
   .zarnur-usp-strip__inner {
     max-inline-size: min(1240px, calc(100% - 24px));
     margin-inline: auto;
-    background-color: var(--zusp-card-bg);
-    border: 1px solid var(--zusp-border);
-    border-radius: 10px;
-    padding-block: 14px;
-    padding-inline: 16px;
+    padding-block: 4px;
+    padding-inline: 12px;
   }
 
   .zarnur-usp-strip__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    gap: 16px;
     align-items: center;
   }
 
@@ -43,8 +42,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    padding-inline: 10px;
+    gap: 14px;
+    padding-inline: 12px;
     position: relative;
     text-align: left;
   }
@@ -52,8 +51,8 @@
   .zarnur-usp-strip__item:not(:last-child)::after {
     content: "";
     position: absolute;
-    inset-inline-end: -6px;
-    inset-block: 12%;
+    inset-inline-end: -8px;
+    inset-block: 10%;
     inline-size: 1px;
     background-color: var(--zusp-border);
   }
@@ -63,11 +62,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    inline-size: 38px;
-    block-size: 38px;
+    inline-size: 42px;
+    block-size: 42px;
     border-radius: 50%;
-    background-color: rgb(255 255 255 / 0.85);
-    border: 1px solid var(--zusp-border);
+    background-color: #ffffff;
+    border: 1px solid rgb(178 139 53 / 0.35);
+    box-shadow: 0 2px 8px rgb(9 29 73 / 0.06);
     color: var(--zusp-icon);
   }
 
@@ -85,17 +85,18 @@
   .zarnur-usp-strip__title {
     margin: 0;
     color: var(--zusp-text);
-    font-size: 15px;
+    font-size: 0.9375rem;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
   }
 
   .zarnur-usp-strip__sub {
     margin: 2px 0 0;
-    color: var(--zusp-text);
-    opacity: 0.78;
-    font-size: 12.5px;
-    line-height: 1.25;
+    color: var(--z-muted, #66635d);
+    font-size: 0.78125rem;
+    font-weight: 400;
+    line-height: 1.3;
   }
 
   @media (max-width: 767px) {
@@ -104,8 +105,8 @@
     }
     .zarnur-usp-strip__inner {
       max-inline-size: calc(100% - 16px);
-      padding-block: 10px;
-      padding-inline: 8px;
+      padding-block: 4px;
+      padding-inline: 4px;
     }
     .zarnur-usp-strip__grid {
       gap: 6px;
@@ -113,26 +114,26 @@
     .zarnur-usp-strip__item {
       flex-direction: column;
       text-align: center;
-      gap: 6px;
+      gap: 7px;
       padding-inline: 4px;
     }
     .zarnur-usp-strip__item:not(:last-child)::after {
       inset-inline-end: -3px;
     }
     .zarnur-usp-strip__icon {
-      inline-size: 30px;
-      block-size: 30px;
+      inline-size: 34px;
+      block-size: 34px;
     }
     .zarnur-usp-strip__icon svg {
       inline-size: 16px;
       block-size: 16px;
     }
     .zarnur-usp-strip__title {
-      font-size: 11.5px;
-      line-height: 1.2;
+      font-size: 0.75rem;
+      line-height: 1.25;
     }
     .zarnur-usp-strip__sub {
-      font-size: 10.5px;
+      font-size: 0.6875rem;
     }
   }
 {%- endstyle -%}

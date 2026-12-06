@@ -1,4 +1,5 @@
 <!-- sections/zarnur-category-grid.liquid -->
+{{ 'zarnur-sections.css' | asset_url | stylesheet_tag }}
 {%- style -%}
   .zarnur-cat-grid {
     --zcg-bg: {{ section.settings.bg_color }};
@@ -7,6 +8,7 @@
     --zcg-ring: {{ section.settings.ring_color }};
     background-color: var(--zcg-bg);
     padding-block: {{ section.settings.pad_y }}px;
+    font-family: var(--z-font-ui, 'Poppins', sans-serif);
   }
 
   .zarnur-cat-grid__inner {
@@ -15,13 +17,14 @@
   }
 
   .zarnur-cat-grid__heading {
-    margin: 0 0 28px;
+    margin: 0;
     text-align: center;
-    text-transform: uppercase;
-    font-size: clamp(22px, 2.4vw, 30px);
-    font-weight: 300;
-    letter-spacing: 0.75px;
-    line-height: 1.25;
+    font-family: var(--z-font-display, Lora, serif);
+    font-size: clamp(1.5rem, 1.15rem + 1.25vw, 2.05rem);
+    font-weight: 500;
+    letter-spacing: 0.015em;
+    line-height: 1.24;
+    text-wrap: balance;
     color: var(--zcg-heading);
   }
 
@@ -47,19 +50,21 @@
     text-align: center;
     text-decoration: none;
     color: inherit;
-    gap: 10px;
+    gap: 12px;
   }
 
   .zarnur-cat-grid__circle {
-    inline-size: min(140px, 100%);
+    inline-size: min(150px, 100%);
     aspect-ratio: 1 / 1;
     border-radius: 50%;
     overflow: hidden;
-    background-color: #f6f3ee;
-    border: 1px solid var(--zcg-ring);
+    background: radial-gradient(circle at 38% 32%, #ffffff 0%, #f5efe3 100%);
+    border: 1.5px solid var(--zcg-ring);
+    box-shadow: 0 6px 18px rgb(9 29 73 / 0.06);
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
   }
 
   .zarnur-cat-grid__img {
@@ -71,7 +76,13 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .zarnur-cat-grid__img {
-      transition: transform 0.4s ease;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .zarnur-cat-grid__link:hover .zarnur-cat-grid__circle,
+    .zarnur-cat-grid__link:focus-visible .zarnur-cat-grid__circle {
+      border-color: var(--z-gold, #b28b35);
+      box-shadow: 0 10px 24px rgb(9 29 73 / 0.12);
+      transform: translateY(-2px);
     }
     .zarnur-cat-grid__link:hover .zarnur-cat-grid__img,
     .zarnur-cat-grid__link:focus-visible .zarnur-cat-grid__img {
@@ -81,10 +92,11 @@
 
   .zarnur-cat-grid__label {
     margin: 0;
-    font-size: 16px;
-    font-weight: 400;
+    font-family: var(--z-font-ui, 'Poppins', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 500;
     line-height: 1.35;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.01em;
     color: var(--zcg-label);
   }
 
@@ -108,10 +120,6 @@
     .zarnur-cat-grid__inner {
       max-inline-size: calc(100% - 24px);
     }
-    .zarnur-cat-grid__heading {
-      margin-block-end: 20px;
-      font-size: 20px;
-    }
     .zarnur-cat-grid__list {
       gap: 18px 12px;
     }
@@ -120,10 +128,10 @@
       max-inline-size: calc((100% - (12px * ({{ section.settings.cols_mobile }} - 1))) / {{ section.settings.cols_mobile }});
     }
     .zarnur-cat-grid__circle {
-      inline-size: min(100px, 100%);
+      inline-size: min(104px, 100%);
     }
     .zarnur-cat-grid__label {
-      font-size: 12px;
+      font-size: 0.78125rem;
       line-height: 1.3;
     }
   }
@@ -132,9 +140,12 @@
 <section class="zarnur-cat-grid" aria-labelledby="zarnur-cat-heading-{{ section.id }}">
   <div class="zarnur-cat-grid__inner">
     {%- if section.settings.heading != blank -%}
-      <h2 id="zarnur-cat-heading-{{ section.id }}" class="zarnur-cat-grid__heading">
-        {{ section.settings.heading | escape }}
-      </h2>
+      <header class="zarnur-section-header">
+        <h2 id="zarnur-cat-heading-{{ section.id }}" class="zarnur-cat-grid__heading">
+          {{ section.settings.heading | escape }}
+        </h2>
+        <p class="zarnur-section-subtitle">Explore handcrafted pieces across our signature collections</p>
+      </header>
     {%- endif -%}
 
     <ul class="zarnur-cat-grid__list">
