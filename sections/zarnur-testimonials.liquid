@@ -169,10 +169,15 @@
 
       <div class="zarnur-carousel__track" tabindex="0" role="group" aria-label="Customer reviews" data-carousel-track>
         {%- for block in section.blocks -%}
-          {%- assign review_img = block.settings.image -%}
-          {%- if review_img == blank and block.settings.product != blank -%}
-            {%- assign review_img = block.settings.product.featured_image -%}
-          {%- endif -%}
+          {%- liquid
+            assign review_img = block.settings.image
+            if review_img == blank and block.settings.product != blank
+              assign review_img = block.settings.product.featured_image
+            endif
+            if review_img == blank and block.settings.collection != blank
+              assign review_img = block.settings.collection.products.first.featured_image | default: block.settings.collection.featured_image
+            endif
+          -%}
           <div class="zarnur-carousel__slide" role="group" aria-roledescription="slide" {{ block.shopify_attributes }}>
             <article class="zarnur-tm-card">
               <div class="zarnur-tm-card__media">
@@ -342,6 +347,11 @@
           "type": "product",
           "id": "product",
           "label": "Fallback product photo (if no image uploaded)"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Category collection fallback photo"
         },
         {
           "type": "text",

@@ -28,25 +28,47 @@
 
   if section.settings.source_mode == 'same_category' and product != blank
     assign current_product_id = product.id
+    assign picked_collection = nil
+    assign promo_handles = 'all,all-products,frontpage,best-sellers,new-arrivals,latest-collection,handpicked-for-you,excclusive,exclusive,sale,featured' | split: ','
+
     for col in product.collections
-      unless col.handle == 'all' or col.handle == 'all-products' or col.handle == 'frontpage'
-        assign target_collection = col
-        break
+      unless promo_handles contains col.handle
+        if col.products_count > 1
+          assign picked_collection = col
+          break
+        endif
       endunless
     endfor
-    if target_collection == blank
-      assign target_collection = product.collections.first
+
+    if picked_collection == blank
+      for col in product.collections
+        unless col.handle == 'all' or col.handle == 'all-products' or col.handle == 'frontpage'
+          if col.products_count > 1
+            assign picked_collection = col
+            break
+          endif
+        endunless
+      endfor
     endif
+
+    if picked_collection != blank
+      assign target_collection = picked_collection
+    elsif target_collection == blank or target_collection.products_count <= 1
+      assign target_collection = collections['all-products'] | default: collections['all'] | default: collections['new-arrivals']
+    endif
+
     if section.settings.dynamic_heading and target_collection != blank
-      assign heading_text = 'More from ' | append: target_collection.title
+      assign heading_text = 'More in ' | append: target_collection.title
     endif
+  elsif target_collection == blank or target_collection.products.size == 0
+    assign target_collection = collections['best-sellers'] | default: collections['new-arrivals'] | default: collections['latest-collection'] | default: collections['all-products'] | default: collections['all']
   endif
 
   assign products_source = target_collection.products
   assign view_all_url = target_collection.url
 -%}
 
-{%- if section.settings.source_mode != 'same_category' or products_source.size > 1 or products_source.size > 0 and current_product_id == 0 -%}
+{%- if products_source.size > 0 -%}
 <section
   id="zarnur-col-carousel-{{ section.id }}"
   class="zarnur-carousel"

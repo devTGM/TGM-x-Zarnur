@@ -1,45 +1,97 @@
 {%- liquid
-  assign hide_if_no_reviews = false
+  assign hide_empty = false
+  assign has_known_reviews = false
   if section.settings.hide_empty_reviews and request.page_type == 'product'
+    assign hide_empty = true
     assign rating_count = product.metafields.reviews.rating_count.value | default: 0 | plus: 0
-    if rating_count == 0
-      assign hide_if_no_reviews = true
+    assign jdgm_badge = product.metafields.judgeme.badge | default: ''
+    if rating_count > 0
+      assign has_known_reviews = true
+    elsif jdgm_badge != blank
+      unless jdgm_badge contains "data-number-of-reviews='0'" or jdgm_badge contains 'data-number-of-reviews="0"'
+        if jdgm_badge contains 'data-number-of-reviews='
+          assign has_known_reviews = true
+        endif
+      endunless
     endif
   endif
 -%}
 
+{%- if hide_empty -%}
+  <style>
+    .zarnur-reviews-guard--pending {
+      block-size: 0 !important;
+      overflow: hidden !important;
+      opacity: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      pointer-events: none;
+    }
+    .zarnur-reviews-guard--hidden {
+      display: none !important;
+    }
+  </style>
+{%- endif -%}
+
 <div
   id="zarnur-apps-wrap-{{ section.id }}"
-  class="hdt-container{% if section.settings.include_margins %} lg:hdt-container{% endif %}"
-  hdt-reveal="slide-in"
-  {% if hide_if_no_reviews %}hidden{% endif %}
+  class="hdt-container{% if section.settings.include_margins %} lg:hdt-container{% endif %}{% if hide_empty and has_known_reviews == false %} zarnur-reviews-guard--pending{% endif %}"
+  {% unless hide_empty %}hdt-reveal="slide-in"{% endunless %}
 >
   {%- for block in section.blocks -%}
     {% render block %}
   {%- endfor -%}
 </div>
 
-{%- if hide_if_no_reviews -%}
+{%- if hide_empty -%}
   <script>
     (function () {
       var wrap = document.getElementById('zarnur-apps-wrap-{{ section.id }}');
       if (!wrap) return;
+      var knownReviews = {{ has_known_reviews | json }};
+
+      function showReviews() {
+        wrap.classList.remove('zarnur-reviews-guard--pending', 'zarnur-reviews-guard--hidden');
+      }
+
+      function hideReviews() {
+        wrap.classList.remove('zarnur-reviews-guard--pending');
+        wrap.classList.add('zarnur-reviews-guard--hidden');
+      }
 
       function syncVisibility() {
         var widg = wrap.querySelector('.jdgm-rev-widg');
-        if (!widg) return;
-        var count = Number(widg.getAttribute('data-number-of-reviews') || '0');
-        var hasReviews = count > 0 || wrap.querySelectorAll('.jdgm-rev').length > 0;
-        wrap.hidden = !hasReviews;
+        if (!widg) return false;
+        var countAttr = widg.getAttribute('data-number-of-reviews');
+        var revItems = wrap.querySelectorAll('.jdgm-rev').length;
+        if (revItems > 0 || (countAttr !== null && Number(countAttr) > 0)) {
+          showReviews();
+          return true;
+        }
+        if (countAttr !== null && Number(countAttr) === 0 && !knownReviews) {
+          hideReviews();
+          return true;
+        }
+        return false;
       }
 
-      var observer = new MutationObserver(syncVisibility);
+      var observer = new MutationObserver(function () {
+        if (syncVisibility()) observer.disconnect();
+      });
       observer.observe(wrap, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-number-of-reviews'] });
+
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', syncVisibility);
       } else {
         syncVisibility();
       }
+
+      setTimeout(function () {
+        if (!syncVisibility() && !knownReviews) {
+          hideReviews();
+          observer.disconnect();
+        }
+      }, 4500);
     })();
   </script>
 {%- endif -%}

@@ -40,6 +40,11 @@
   align-items: start;
 }
 
+.zarnur-pdp__gallery--single,
+.zarnur-pdp__gallery:not(:has(.zarnur-pdp__thumbs)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .zarnur-pdp__thumbs {
   display: flex;
   flex-direction: column;

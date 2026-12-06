@@ -352,6 +352,7 @@
         "tm_1": {
           "type": "testimonial",
           "settings": {
+            "collection": "necklace-sets",
             "category": "Necklace Sets",
             "rating": 5,
             "quote": "The bridal choker looks even prettier in person than in the photos. Lightweight and gorgeous polish!",
@@ -361,6 +362,7 @@
         "tm_2": {
           "type": "testimonial",
           "settings": {
+            "collection": "earrings",
             "category": "Earrings",
             "rating": 5,
             "quote": "Wore these statement earrings for 8 hours straight with zero discomfort. Packaging was super safe too.",
@@ -370,6 +372,7 @@
         "tm_3": {
           "type": "testimonial",
           "settings": {
+            "collection": "bangle-and-bracelet",
             "category": "Bangles & Bracelets",
             "rating": 5,
             "quote": "The detailing shines effortlessly. Ordered with COD and delivery arrived right on time.",
@@ -379,6 +382,7 @@
         "tm_4": {
           "type": "testimonial",
           "settings": {
+            "collection": "rings",
             "category": "Rings",
             "rating": 5,
             "quote": "Perfect gifting choice! My sister loved the ring and the finish feels truly premium.",

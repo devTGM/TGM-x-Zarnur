@@ -35,7 +35,7 @@
   <div class="zarnur-pdp__container">
     <div class="zarnur-pdp__layout">
       <!-- LEFT: Sticky Media Gallery -->
-      <div class="zarnur-pdp__gallery">
+      <div class="zarnur-pdp__gallery{% if product.media.size <= 1 %} zarnur-pdp__gallery--single{% endif %}">
         {%- if product.media.size > 1 -%}
           <div class="zarnur-pdp__thumbs" aria-label="Product thumbnails">
             {%- for media in product.media -%}
@@ -394,6 +394,12 @@
               <tr>
                 <th>Category</th>
                 <td>{{ product.type | escape }}</td>
+              </tr>
+            {%- endif -%}
+            {%- if current_variant.weight > 0 -%}
+              <tr>
+                <th>Weight</th>
+                <td>{{ current_variant.weight | weight_with_unit }}</td>
               </tr>
             {%- endif -%}
             {%- unless product.has_only_default_variant -%}
