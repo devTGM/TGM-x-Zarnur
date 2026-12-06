@@ -910,13 +910,84 @@
       });
     });
 
+    // Harmonize Razorpay Magic Checkout shadow-DOM button with Add To Cart
+    var rzpStyleCss = [
+      '#razorpay-magic-btn {',
+      '  height: 52px !important;',
+      '  min-height: 52px !important;',
+      '  border-radius: 8px !important;',
+      '  background: linear-gradient(135deg, #091d49 0%, #132c66 100%) !important;',
+      '  background-color: #091d49 !important;',
+      '  border: 1px solid rgba(178, 139, 53, 0.45) !important;',
+      '  color: #ffffff !important;',
+      '  font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;',
+      '  font-size: 15px !important;',
+      '  font-weight: 600 !important;',
+      '  letter-spacing: 0.02em !important;',
+      '  box-shadow: 0 4px 14px rgba(9, 29, 73, 0.16) !important;',
+      '}',
+      '#razorpay-magic-btn:hover { opacity: 0.94 !important; }'
+    ].join('\n');
+
+    function findShadowBuyNow(container) {
+      if (!container) return null;
+      var nodes = container.querySelectorAll('*');
+      for (var i = 0; i < nodes.length; i++) {
+        if (nodes[i].shadowRoot) {
+          var btn = nodes[i].shadowRoot.getElementById('razorpay-magic-btn');
+          if (btn) return btn;
+        }
+      }
+      return container.querySelector('.shopify-payment-button__button, #razorpay-magic-btn');
+    }
+
+    function styleRazorpayShadow(container) {
+      if (!container) return;
+      var nodes = container.querySelectorAll('*');
+      for (var i = 0; i < nodes.length; i++) {
+        var sr = nodes[i].shadowRoot;
+        if (sr) {
+          if (!sr.getElementById('zarnur-rzp-style')) {
+            var st = document.createElement('style');
+            st.id = 'zarnur-rzp-style';
+            st.textContent = rzpStyleCss;
+            sr.appendChild(st);
+          }
+          var rzpBtn = sr.getElementById('razorpay-magic-btn');
+          if (rzpBtn) {
+            rzpBtn.style.setProperty('background-color', '#091d49', 'important');
+            rzpBtn.style.setProperty('background', 'linear-gradient(135deg, #091d49 0%, #132c66 100%)', 'important');
+            rzpBtn.style.setProperty('border-radius', '8px', 'important');
+            rzpBtn.style.setProperty('height', '52px', 'important');
+            rzpBtn.style.setProperty('min-height', '52px', 'important');
+            rzpBtn.style.setProperty('font-family', '"Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', 'important');
+            rzpBtn.style.setProperty('font-size', '15px', 'important');
+            rzpBtn.style.setProperty('font-weight', '600', 'important');
+          }
+        }
+      }
+    }
+
+    if (buyNowWrap) {
+      styleRazorpayShadow(buyNowWrap);
+      if (window.MutationObserver) {
+        var rzpObs = new MutationObserver(function () {
+          styleRazorpayShadow(buyNowWrap);
+        });
+        rzpObs.observe(buyNowWrap, { childList: true, subtree: true });
+      }
+      setTimeout(function () { styleRazorpayShadow(buyNowWrap); }, 600);
+      setTimeout(function () { styleRazorpayShadow(buyNowWrap); }, 1800);
+      setTimeout(function () { styleRazorpayShadow(buyNowWrap); }, 3500);
+    }
+
     // Mobile sticky bar proxies
     if (stickyAtcBtn && atcBtn) {
       stickyAtcBtn.addEventListener('click', function () { atcBtn.click(); });
     }
     if (stickyBuyNowBtn) {
       stickyBuyNowBtn.addEventListener('click', function () {
-        var dynamicBtn = root.querySelector('.zarnur-pdp__buy-now .shopify-payment-button__button');
+        var dynamicBtn = findShadowBuyNow(buyNowWrap);
         if (dynamicBtn) {
           dynamicBtn.click();
           return;
