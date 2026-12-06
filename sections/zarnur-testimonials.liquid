@@ -145,17 +145,6 @@
     white-space: nowrap;
   }
 
-  /* Off-screen mount so Judge.me Core hydrates genuine category reviews */
-  #zarnur-testimonials-{{ section.id }} .zarnur-tm-jdgm-source {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    opacity: 0;
-    pointer-events: none;
-    clip-path: inset(50%);
-  }
-
   #zarnur-testimonials-{{ section.id }} .zarnur-tm-card[data-tm-pending="true"] .zarnur-tm-card__quote,
   #zarnur-testimonials-{{ section.id }} .zarnur-tm-card[data-tm-pending="true"] .zarnur-tm-card__footer {
     opacity: 0.35;
@@ -268,7 +257,7 @@
               assign has_manual_quote = true
             endif
           -%}
-          <div class="zarnur-carousel__slide" role="group" aria-roledescription="slide" {{ block.shopify_attributes }} data-tm-slide>
+          <div class="zarnur-carousel__slide" role="group" aria-roledescription="slide" {{ block.shopify_attributes }} data-tm-slide{% if target_prod != blank %} data-jdgm-pid="{{ target_prod.id }}"{% endif %}>
             <article class="zarnur-tm-card" data-tm-card{% unless has_manual_quote %} data-tm-pending="true"{% endunless %}>
               <a
                 href="{{ target_prod.url | default: block.settings.collection.url | default: routes.all_products_collection_url }}"
@@ -314,21 +303,6 @@
                   <span class="zarnur-tm-card__verified" data-tm-verified>✓ Verified Review</span>
                 </div>
               </div>
-
-              {%- if target_prod != blank -%}
-                <div class="zarnur-tm-jdgm-source" data-jdgm-pid="{{ target_prod.id }}" aria-hidden="true">
-                  {%- if target_prod.metafields.judgeme.widget != blank -%}
-                    {{ target_prod.metafields.judgeme.widget }}
-                  {%- else -%}
-                    <div
-                      class="jdgm-widget jdgm-review-widget"
-                      data-id="{{ target_prod.id }}"
-                      data-product-title="{{ target_prod.title | escape }}"
-                      data-from-snippet="true"
-                    ></div>
-                  {%- endif -%}
-                </div>
-              {%- endif -%}
             </article>
           </div>
         {%- endfor -%}
@@ -371,37 +345,24 @@
       updateButtons();
     }
 
-    function hydrateCardFromJdgm(slide) {
-      var card = slide.querySelector('[data-tm-card]');
-      var source = slide.querySelector('[data-jdgm-pid]');
-      if (!card || !source) return false;
+    var shopDomain = {{ shop.permanent_domain | json }};
+    var slides = Array.prototype.slice.call(root.querySelectorAll('[data-tm-slide]'));
 
-      var reviews = Array.prototype.slice.call(source.querySelectorAll('.jdgm-rev'));
-      if (!reviews.length) return false;
-
-      // Prefer a genuine review with a customer photo, else 4-5 star review with body text
-      var picked = reviews.find(function (r) {
-        return r.querySelector('.jdgm-rev__pic-img') && (r.querySelector('.jdgm-rev__body') || '').textContent;
-      });
-      if (!picked) {
-        picked = reviews.find(function (r) {
-          var bodyEl = r.querySelector('.jdgm-rev__body');
-          var ratingEl = r.querySelector('.jdgm-rev__rating');
-          var score = ratingEl ? Number(ratingEl.getAttribute('data-score') || 5) : 5;
-          return bodyEl && bodyEl.textContent.trim().length > 10 && score >= 4;
-        }) || reviews[0];
+    function stripHtmlToText(htmlStr) {
+      if (!htmlStr) return '';
+      if (window.DOMParser) {
+        var doc = new DOMParser().parseFromString(String(htmlStr), 'text/html');
+        return (doc.body && doc.body.textContent ? doc.body.textContent : '').replace(/\s+/g, ' ').trim();
       }
+      return String(htmlStr).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    }
 
-      var authorEl = picked.querySelector('.jdgm-rev__author');
-      var bodyEl = picked.querySelector('.jdgm-rev__body');
-      var titleEl = picked.querySelector('.jdgm-rev__title');
-      var ratingEl = picked.querySelector('.jdgm-rev__rating');
-      var picEl = picked.querySelector('.jdgm-rev__pic-img');
-      var buyerBadge = picked.getAttribute('data-verified-buyer') === 'true' || picked.querySelector('.jdgm-rev__buyer-badge');
+    function applyReviewToSlide(slide, review) {
+      var card = slide.querySelector('[data-tm-card]');
+      if (!card || !review) return false;
 
-      var authorText = authorEl ? authorEl.textContent.trim() : '';
-      var bodyText = bodyEl ? bodyEl.textContent.trim() : '';
-      if (!bodyText && titleEl) bodyText = titleEl.textContent.trim();
+      var bodyText = stripHtmlToText(review.body_html || review.body || '');
+      if (!bodyText && review.title) bodyText = stripHtmlToText(review.title);
       if (!bodyText) return false;
 
       var quoteTarget = card.querySelector('[data-tm-quote]');
@@ -411,11 +372,13 @@
       var imgTarget = card.querySelector('[data-tm-media] img');
 
       if (quoteTarget) quoteTarget.textContent = '\u201C' + bodyText + '\u201D';
-      if (authorTarget && authorText) authorTarget.textContent = authorText;
-      if (verifiedTarget) verifiedTarget.textContent = buyerBadge ? '\u2713 Verified Buyer' : '\u2713 Verified Review';
+      if (authorTarget && review.reviewer_name) authorTarget.textContent = String(review.reviewer_name).trim();
+      if (verifiedTarget) {
+        verifiedTarget.textContent = review.verified_buyer ? '\u2713 Verified Buyer' : '\u2713 Verified Review';
+      }
 
-      if (starsTarget && ratingEl) {
-        var score = Math.max(1, Math.min(5, Math.round(Number(ratingEl.getAttribute('data-score') || 5))));
+      if (starsTarget) {
+        var score = Math.max(1, Math.min(5, Math.round(Number(review.rating || 5))));
         starsTarget.setAttribute('aria-label', score + ' out of 5 stars');
         starsTarget.innerHTML = '';
         for (var i = 1; i <= 5; i++) {
@@ -426,8 +389,9 @@
         }
       }
 
-      if (picEl && imgTarget) {
-        var picUrl = picEl.getAttribute('data-src') || picEl.getAttribute('src');
+      if (review.pictures_urls && review.pictures_urls.length > 0 && imgTarget) {
+        var pic = review.pictures_urls[0];
+        var picUrl = typeof pic === 'string' ? pic : (pic && (pic.compact || pic.original || pic.huge || pic.small));
         if (picUrl) imgTarget.setAttribute('src', picUrl);
       }
 
@@ -435,60 +399,72 @@
       return true;
     }
 
-    var slides = Array.prototype.slice.call(root.querySelectorAll('[data-tm-slide]'));
-    function syncAll() {
-      slides.forEach(function (slide) {
-        hydrateCardFromJdgm(slide);
-      });
-      updateButtons();
+    function pickBestReview(reviews) {
+      if (!Array.isArray(reviews) || !reviews.length) return null;
+      return (
+        reviews.find(function (r) {
+          return r && r.pictures_urls && r.pictures_urls.length > 0 && stripHtmlToText(r.body_html || r.body || r.title).length > 5;
+        }) ||
+        reviews.find(function (r) {
+          return r && Number(r.rating || 0) >= 4 && stripHtmlToText(r.body_html || r.body || r.title).length > 10;
+        }) ||
+        reviews.find(function (r) {
+          return r && stripHtmlToText(r.body_html || r.body || r.title).length > 0;
+        }) ||
+        null
+      );
     }
 
-    slides.forEach(function (slide) {
-      var source = slide.querySelector('[data-jdgm-pid]');
-      if (!source || !window.MutationObserver) return;
-      var obs = new MutationObserver(function () {
-        if (hydrateCardFromJdgm(slide)) {
-          obs.disconnect();
-          updateButtons();
-        }
-      });
-      obs.observe(source, { childList: true, subtree: true });
-    });
+    function fetchCategoryReview(slide) {
+      var card = slide.querySelector('[data-tm-card]');
+      if (!card || !card.hasAttribute('data-tm-pending')) return Promise.resolve(true);
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', syncAll);
-    } else {
-      syncAll();
-    }
+      var pid = slide.getAttribute('data-jdgm-pid');
+      if (!pid || !shopDomain) return Promise.resolve(false);
 
-    var jdgmTries = 0;
-    var jdgmPoll = setInterval(function () {
-      jdgmTries += 1;
-      if (window.jdgm && typeof window.jdgm.renderWidgets === 'function') {
-        try { window.jdgm.renderWidgets(); } catch (e) {}
+      var mem = window.jdgm && window.jdgm.data && window.jdgm.data.reviewWidget && window.jdgm.data.reviewWidget[pid];
+      if (mem && Array.isArray(mem.reviews) && mem.reviews.length) {
+        var memPicked = pickBestReview(mem.reviews);
+        if (memPicked && applyReviewToSlide(slide, memPicked)) return Promise.resolve(true);
       }
-      var resolved = 0;
-      slides.forEach(function (slide) {
-        if (hydrateCardFromJdgm(slide) || !slide.querySelector('[data-tm-pending]')) resolved += 1;
-      });
-      if (resolved === slides.length || jdgmTries >= 16) {
-        clearInterval(jdgmPoll);
-        // Hide any slide that still has zero genuine reviews so no empty/fake card shows
-        var visibleCount = 0;
-        slides.forEach(function (slide) {
-          var card = slide.querySelector('[data-tm-card]');
-          if (card && card.hasAttribute('data-tm-pending')) {
-            slide.hidden = true;
-          } else {
-            visibleCount += 1;
-          }
+
+      var endpoint =
+        'https://cdn.judge.me/reviews/reviews_for_widget?product_id=' +
+        encodeURIComponent(pid) +
+        '&page=1&sort_by=rating&sort_dir=desc&shop_domain=' +
+        encodeURIComponent(shopDomain) +
+        '&platform=shopify';
+
+      return fetch(endpoint, { headers: { Accept: 'application/json' } })
+        .then(function (res) {
+          if (!res.ok) return null;
+          return res.json();
+        })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.reviews)) return false;
+          var best = pickBestReview(data.reviews);
+          return best ? applyReviewToSlide(slide, best) : false;
+        })
+        .catch(function () {
+          return false;
         });
-        if (visibleCount === 0) {
-          root.classList.add('zarnur-tm--empty');
+    }
+
+    Promise.all(slides.map(fetchCategoryReview)).then(function () {
+      var visibleCount = 0;
+      slides.forEach(function (slide) {
+        var card = slide.querySelector('[data-tm-card]');
+        if (card && card.hasAttribute('data-tm-pending')) {
+          slide.hidden = true;
+        } else {
+          visibleCount += 1;
         }
-        updateButtons();
+      });
+      if (visibleCount === 0) {
+        root.classList.add('zarnur-tm--empty');
       }
-    }, 500);
+      updateButtons();
+    });
   })();
 </script>
 
