@@ -148,9 +148,53 @@
 
 .zarnur-card__wishlist {
   position: absolute;
-  inset-block-start: 8px;
-  inset-inline-end: 8px;
-  z-index: 2;
+  inset-block-start: 10px;
+  inset-inline-end: 10px;
+  z-index: 3;
+}
+
+.zarnur-card__wishlist hdt-wishlist {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  background-color: rgb(255 255 255 / 0.94);
+  border: 1px solid rgb(178 139 53 / 0.24);
+  box-shadow: 0 2px 8px rgb(9 29 73 / 0.14);
+  color: var(--z-navy);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.zarnur-card__wishlist hdt-wishlist:hover {
+  background-color: #ffffff;
+  transform: scale(1.06);
+}
+
+.zarnur-card__wishlist hdt-wishlist svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.zarnur-card__wishlist hdt-wishlist:is([action="remove"], [action="added"]) {
+  color: #b22548;
+  border-color: rgb(178 37 72 / 0.28);
+}
+
+.zarnur-card__wishlist hdt-wishlist:is([action="remove"], [action="added"]) svg.is-ic--remove,
+.zarnur-card__wishlist hdt-wishlist:is([action="remove"], [action="added"]) svg.is-ic--added {
+  fill: currentColor;
+}
+
+.zarnur-wishlist-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px 18px;
+  max-inline-size: min(1320px, calc(100% - 32px));
+  margin-inline: auto;
+  padding-block: 24px 48px;
 }
 
 .zarnur-card__body {
@@ -306,7 +350,7 @@
 }
 
 .zarnur-carousel__slide {
-  flex: 0 0 calc((100% - (20px * (var(--z-cols-dk, 4) - 1))) / var(--z-cols-dk, 4));
+  flex: 0 0 calc((100% - (20px * var(--z-cols-dk, 4))) / (var(--z-cols-dk, 4) + 0.3));
   min-inline-size: 0;
   scroll-snap-align: start;
 }
@@ -391,7 +435,10 @@
 
 @media (max-width: 1023px) {
   .zarnur-carousel__slide {
-    flex: 0 0 calc((100% - (14px * (var(--z-cols-tb, 3) - 1))) / var(--z-cols-tb, 3));
+    flex: 0 0 calc((100% - (14px * var(--z-cols-tb, 3))) / (var(--z-cols-tb, 3) + 0.35));
+  }
+  .zarnur-wishlist-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -409,7 +456,12 @@
     gap: 12px;
   }
   .zarnur-carousel__slide {
-    flex: 0 0 calc((100% - (12px * (var(--z-cols-mb, 2) - 1))) / var(--z-cols-mb, 2));
+    flex: 0 0 calc((100% - (12px * var(--z-cols-mb, 2))) / (var(--z-cols-mb, 2) + 0.35));
+  }
+  .zarnur-wishlist-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+    max-inline-size: calc(100% - 24px);
   }
   .zarnur-carousel__nav {
     display: none;

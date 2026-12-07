@@ -42,8 +42,9 @@
   position: sticky;
   inset-block-start: 90px;
   display: flex;
-  align-items: flex-start;
-  gap: 15px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
   inline-size: 100%;
 }
 
@@ -52,13 +53,16 @@
 }
 
 .zarnur-pdp__thumbs {
-  flex: 0 0 78px;
-  max-inline-size: 78px;
+  order: 2;
+  flex: none;
+  inline-size: 100%;
+  max-inline-size: 100%;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 10px;
-  max-block-size: 560px;
-  overflow-y: auto;
+  max-block-size: none;
+  overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
 }
 
@@ -69,15 +73,15 @@
 .zarnur-pdp__thumb-btn {
   position: relative;
   display: block;
-  inline-size: 76px;
-  block-size: 100px;
+  flex: 0 0 72px;
+  inline-size: 72px;
+  block-size: 96px;
   padding: 0;
   border-radius: 10px;
   border: 1.5px solid #e4ddd0;
   background: #ffffff;
   overflow: hidden;
   cursor: pointer;
-  flex-shrink: 0;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -94,8 +98,9 @@
 }
 
 .zarnur-pdp__stage {
+  order: 1;
   position: relative;
-  flex: 1 1 auto;
+  flex: none;
   min-inline-size: 0;
   inline-size: 100%;
   padding: 10px;
@@ -212,6 +217,12 @@
   block-size: 26px;
 }
 
+.zarnur-pdp__wishlist-wrap hdt-wishlist[action="remove"] svg,
+.zarnur-pdp__wishlist-wrap hdt-wishlist[action="added"] svg {
+  color: #d7384f;
+  fill: #d7384f;
+}
+
 /* Rating Summary (Hidden if 0 reviews) */
 .zarnur-pdp__rating-summary {
   display: inline-flex;
@@ -230,7 +241,7 @@
 
 /* 2. Price & Savings */
 .zarnur-pdp__price-box {
-  margin-block: 8px 14px;
+  margin-block: 8px 4px;
 }
 
 .zarnur-pdp__price-line {
@@ -284,7 +295,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-block-start: 4px;
+  margin-block-start: 2px;
   color: var(--zp-save);
   font-size: 13px;
   font-weight: 600;
@@ -294,12 +305,12 @@
 .zarnur-pdp__variants {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-block: 6px 14px;
+  gap: 10px;
+  margin-block: 4px 12px;
 }
 
 .zarnur-pdp__option-header {
-  margin-block-end: 8px;
+  margin-block-end: 6px;
   font-size: 13.5px;
   font-weight: 500;
   color: var(--zp-navy);
@@ -844,8 +855,8 @@
 }
 
 .zarnur-pdp__trust-circle {
-  inline-size: 46px;
-  block-size: 46px;
+  inline-size: 52px;
+  block-size: 52px;
   border-radius: 50%;
   border: 1px solid var(--zp-soft-border);
   background-color: var(--zp-soft-bg);
@@ -856,8 +867,8 @@
 }
 
 .zarnur-pdp__trust-circle svg {
-  inline-size: 22px;
-  block-size: 22px;
+  inline-size: 26px;
+  block-size: 26px;
 }
 
 /* ==========================================
@@ -1005,7 +1016,9 @@
   }
   .zarnur-pdp__gallery {
     position: static;
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
   .zarnur-pdp__thumbs {
     order: 2;
@@ -1112,8 +1125,8 @@
     block-size: 34px;
   }
   .zarnur-pdp__trust-circle svg {
-    inline-size: 16px;
-    block-size: 16px;
+    inline-size: 18px;
+    block-size: 18px;
   }
   .zarnur-pdp__details-section {
     margin-block-start: 8px;

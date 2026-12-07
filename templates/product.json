@@ -77,13 +77,57 @@
             "quote": "",
             "author": ""
           }
+        },
+        "tm_5": {
+          "type": "testimonial",
+          "settings": {
+            "collection": "pendant-sets",
+            "category": "Pendant Sets",
+            "rating": 5,
+            "quote": "",
+            "author": ""
+          }
+        },
+        "tm_6": {
+          "type": "testimonial",
+          "settings": {
+            "collection": "wedding-edit",
+            "category": "Wedding Edit",
+            "rating": 5,
+            "quote": "",
+            "author": ""
+          }
+        },
+        "tm_7": {
+          "type": "testimonial",
+          "settings": {
+            "collection": "festive",
+            "category": "Festive Edit",
+            "rating": 5,
+            "quote": "",
+            "author": ""
+          }
+        },
+        "tm_8": {
+          "type": "testimonial",
+          "settings": {
+            "collection": "daily-elegance",
+            "category": "Daily Elegance",
+            "rating": 5,
+            "quote": "",
+            "author": ""
+          }
         }
       },
       "block_order": [
         "tm_1",
         "tm_2",
         "tm_3",
-        "tm_4"
+        "tm_4",
+        "tm_5",
+        "tm_6",
+        "tm_7",
+        "tm_8"
       ],
       "settings": {
         "heading": "Why Our Customers Love Us",

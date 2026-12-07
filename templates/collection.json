@@ -17,9 +17,63 @@
         "btn_hover_bg": "#091D49",
         "btn_hover_text": "#FFFFFF"
       }
+    },
+    "zarnur_col_new_arrivals": {
+      "type": "zarnur-collection-carousel",
+      "settings": {
+        "source_mode": "collection",
+        "collection": "latest-collection",
+        "heading": "New Arrivals",
+        "dynamic_heading": false,
+        "subheading": "Freshly crafted designs added to Zarnur",
+        "products_limit": 8,
+        "cols_desktop": 4,
+        "cols_tablet": 3,
+        "cols_mobile": "2",
+        "show_discount": true,
+        "show_view_all": true,
+        "view_all_label": "View All New Arrivals",
+        "bg_color": "#FAF6F0",
+        "heading_color": "#091D49",
+        "btn_bg": "#FAF5EB",
+        "btn_text": "#091D49",
+        "btn_border": "#E2D5BD",
+        "btn_hover_bg": "#091D49",
+        "btn_hover_text": "#FFFFFF",
+        "pad_y": 40,
+        "pad_y_mobile": 28
+      }
+    },
+    "zarnur_col_best_sellers": {
+      "type": "zarnur-collection-carousel",
+      "settings": {
+        "source_mode": "collection",
+        "collection": "best-sellers",
+        "heading": "Best Sellers",
+        "dynamic_heading": false,
+        "subheading": "Our most-loved pieces, chosen by customers across India",
+        "products_limit": 8,
+        "cols_desktop": 4,
+        "cols_tablet": 3,
+        "cols_mobile": "2",
+        "show_discount": true,
+        "show_view_all": true,
+        "view_all_label": "View All Best Sellers",
+        "bg_color": "#FFFFFF",
+        "heading_color": "#091D49",
+        "btn_bg": "#FAF5EB",
+        "btn_text": "#091D49",
+        "btn_border": "#E2D5BD",
+        "btn_hover_bg": "#091D49",
+        "btn_hover_text": "#FFFFFF",
+        "pad_y": 40,
+        "pad_y_mobile": 28
+      }
     }
   },
   "order": [
-    "zarnur_collection"
+    "zarnur_collection",
+    "zarnur_col_new_arrivals",
+    "zarnur_col_best_sellers"
   ]
 }

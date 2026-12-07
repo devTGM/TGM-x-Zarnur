@@ -167,7 +167,7 @@
           "settings": {
             "icon": "customers",
             "title": "50K+ Happy Customers",
-            "subtitle": "Pan-India Trust"
+            "subtitle": ""
           }
         },
         "usp_shipping": {
@@ -175,7 +175,7 @@
           "settings": {
             "icon": "shipping",
             "title": "Free Shipping",
-            "subtitle": "on Pre-Paid Orders"
+            "subtitle": ""
           }
         },
         "usp_return": {
@@ -183,7 +183,7 @@
           "settings": {
             "icon": "return",
             "title": "Easy Return",
-            "subtitle": "Hassle-Free Process"
+            "subtitle": ""
           }
         }
       },
@@ -388,13 +388,57 @@
             "quote": "",
             "author": ""
           }
+        },
+        "tm_5": {
+          "type": "testimonial",
+          "settings": {
+            "collection": "pendant-sets",
+            "category": "Pendant Sets",
+            "rating": 5,
+            "quote": "",
+            "author": ""
+          }
+        },
+        "tm_6": {
+          "type": "testimonial",
+          "settings": {
+            "collection": "wedding-edit",
+            "category": "Wedding Edit",
+            "rating": 5,
+            "quote": "",
+            "author": ""
+          }
+        },
+        "tm_7": {
+          "type": "testimonial",
+          "settings": {
+            "collection": "festive",
+            "category": "Festive Edit",
+            "rating": 5,
+            "quote": "",
+            "author": ""
+          }
+        },
+        "tm_8": {
+          "type": "testimonial",
+          "settings": {
+            "collection": "daily-elegance",
+            "category": "Daily Elegance",
+            "rating": 5,
+            "quote": "",
+            "author": ""
+          }
         }
       },
       "block_order": [
         "tm_1",
         "tm_2",
         "tm_3",
-        "tm_4"
+        "tm_4",
+        "tm_5",
+        "tm_6",
+        "tm_7",
+        "tm_8"
       ],
       "settings": {
         "heading": "Why Our Customers Love Us",
@@ -408,6 +452,58 @@
         "pad_y": 48,
         "pad_y_mobile": 32
       }
+    },
+    "zarnur_necklace_sets": {
+      "type": "zarnur-collection-carousel",
+      "settings": {
+        "source_mode": "collection",
+        "collection": "necklace-sets",
+        "heading": "Necklace Sets",
+        "dynamic_heading": false,
+        "subheading": "Statement sets for every celebration",
+        "products_limit": 8,
+        "cols_desktop": 4,
+        "cols_tablet": 3,
+        "cols_mobile": "2",
+        "show_discount": true,
+        "show_view_all": true,
+        "view_all_label": "View All Necklace Sets",
+        "bg_color": "#FFFFFF",
+        "heading_color": "#091D49",
+        "btn_bg": "#FAF5EB",
+        "btn_text": "#091D49",
+        "btn_border": "#E2D5BD",
+        "btn_hover_bg": "#091D49",
+        "btn_hover_text": "#FFFFFF",
+        "pad_y": 40,
+        "pad_y_mobile": 28
+      }
+    },
+    "zarnur_rings": {
+      "type": "zarnur-collection-carousel",
+      "settings": {
+        "source_mode": "collection",
+        "collection": "rings",
+        "heading": "Rings",
+        "dynamic_heading": false,
+        "subheading": "Elegant rings for everyday & occasions",
+        "products_limit": 8,
+        "cols_desktop": 4,
+        "cols_tablet": 3,
+        "cols_mobile": "2",
+        "show_discount": true,
+        "show_view_all": true,
+        "view_all_label": "View All Rings",
+        "bg_color": "#FAF6F0",
+        "heading_color": "#091D49",
+        "btn_bg": "#FAF5EB",
+        "btn_text": "#091D49",
+        "btn_border": "#E2D5BD",
+        "btn_hover_bg": "#091D49",
+        "btn_hover_text": "#FFFFFF",
+        "pad_y": 40,
+        "pad_y_mobile": 28
+      }
     }
   },
   "order": [
@@ -417,6 +513,8 @@
     "zarnur_category_grid",
     "zarnur_deals_budget",
     "zarnur_new_arrivals",
-    "zarnur_testimonials"
+    "zarnur_testimonials",
+    "zarnur_necklace_sets",
+    "zarnur_rings"
   ]
 }

@@ -155,7 +155,7 @@
       padding-block: {{ section.settings.pad_y_mobile }}px;
     }
     #zarnur-testimonials-{{ section.id }} .zarnur-carousel__slide {
-      flex: 0 0 82%;
+      flex: 0 0 74%;
     }
   }
 {%- endstyle -%}
@@ -204,12 +204,17 @@
 
       <div class="zarnur-carousel__track" tabindex="0" role="group" aria-label="Verified customer reviews" data-carousel-track>
         {%- assign current_pid = product.id | default: 0 -%}
+        {%- assign used_ids = ',' -%}
         {%- for block in section.blocks -%}
           {%- liquid
             assign target_prod = block.settings.product
             if target_prod == blank and block.settings.collection != blank
               assign fallback_prod = nil
               for p in block.settings.collection.products limit: 24
+                assign pid_token = ',' | append: p.id | append: ','
+                if used_ids contains pid_token
+                  continue
+                endif
                 if fallback_prod == blank and p.featured_image != blank
                   assign fallback_prod = p
                 endif
@@ -232,6 +237,10 @@
               endfor
               if target_prod == blank
                 for p in block.settings.collection.products limit: 24
+                  assign pid_token = ',' | append: p.id | append: ','
+                  if used_ids contains pid_token
+                    continue
+                  endif
                   assign p_cnt = p.metafields.reviews.rating_count.value | default: 0 | plus: 0
                   if p_cnt > 0
                     assign target_prod = p
@@ -242,6 +251,9 @@
               if target_prod == blank
                 assign target_prod = fallback_prod
               endif
+            endif
+            if target_prod != blank
+              assign used_ids = used_ids | append: target_prod.id | append: ','
             endif
 
             assign review_img = block.settings.image

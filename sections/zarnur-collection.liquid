@@ -319,32 +319,41 @@
     }
     #zarnur-collection-{{ section.id }} .zc-toolbar {
       flex-direction: row;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px 8px;
+      gap: 8px;
       padding-block-end: 12px;
     }
     #zarnur-collection-{{ section.id }} .zc-filters-list {
-      gap: 8px;
-      flex: 1 1 auto;
+      flex-wrap: nowrap;
+      gap: 6px;
+      flex: 0 1 auto;
+      min-inline-size: 0;
     }
     #zarnur-collection-{{ section.id }} .zc-filter-pill > summary {
-      padding: 7px 11px;
-      font-size: 13px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      white-space: nowrap;
       min-block-size: 36px;
     }
     #zarnur-collection-{{ section.id }} .zc-sort-wrap {
-      justify-content: flex-start;
-      gap: 6px;
+      margin-inline-start: auto;
+      flex: 0 0 auto;
     }
     #zarnur-collection-{{ section.id }} .zc-sort-label {
-      font-size: 12.5px;
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
     #zarnur-collection-{{ section.id }} .zc-sort-select {
       min-block-size: 36px;
-      padding: 5px 26px 5px 10px;
-      font-size: 13px;
+      max-inline-size: 128px;
+      padding: 5px 24px 5px 10px;
+      font-size: 12.5px;
     }
     #zarnur-collection-{{ section.id }} .zc-subbar {
       padding-block: 10px 14px;

@@ -1,11 +1,12 @@
 {%- comment -%}
-  Renders a Peora-style clean product card integrated with Zarnur's cart drawer.
+  Renders a Peora-style clean product card integrated with Zarnur's cart drawer & wishlist.
   Accepts:
   - card_product: {Object} Product Liquid object (required)
   - section_id: {String} Section ID (required)
   - sizes: {String} Image sizes attribute
   - show_discount: {Boolean} Show percentage off badge next to price
-  - card_radius: {Number} Border radius in px (default 10)
+  - card_radius: {Number} Border radius in px (default 12)
+  - wishlist_remove: {Boolean} Render remove-from-wishlist state (on wishlist page)
 {%- endcomment -%}
 
 {%- liquid
@@ -22,9 +23,10 @@
   if card_product.tags contains 'bestseller' or card_product.tags contains 'Bestseller' or card_product.tags contains 'best-seller'
     assign is_bestseller = true
   endif
+  assign is_remove_wl = wishlist_remove | default: false
 -%}
 
-<article class="zarnur-card" style="--zarnur-card-radius: {{ card_radius | default: 10 }}px;">
+<article class="zarnur-card" style="--zarnur-card-radius: {{ card_radius | default: 12 }}px;">
   <div class="zarnur-card__media-wrap">
     <a href="{{ card_product.url }}" class="zarnur-card__media-link" aria-label="{{ card_product.title | escape }}">
       {%- if card_product.featured_media != blank -%}
@@ -62,6 +64,13 @@
     {%- if is_bestseller -%}
       <span class="zarnur-card__badge">Bestseller</span>
     {%- endif -%}
+
+    {%- if settings.wishlist_mode != '0' -%}
+      <div class="zarnur-card__wishlist">
+        {%- capture wl_btn -%}{%- render 'btn-wishlist', placement: 'left', is_remove_on_page: is_remove_wl -%}{%- endcapture -%}
+        {{ wl_btn | replace_first: '19041994', card_product.id | replace_first: 'handle_nt_94', card_product.handle }}
+      </div>
+    {%- endif -%}
   </div>
 
   <div class="zarnur-card__body">
@@ -82,19 +91,19 @@
     <div class="zarnur-card__cta-wrap">
       {%- if card_product.available == false -%}
         <button type="button" class="zarnur-card__btn" disabled>Sold Out</button>
-      {%- elsif card_product.has_only_default_variant -%}
+      {%- elsif card_product.variants.size == 1 -%}
         <wrapp-hdt-pr-frm class="hdt-contents">
           {%- assign card_form_id = 'zarnur-card-form-' | append: section_id | append: '-' | append: card_product.id -%}
           {%- form 'product', card_product, id: card_form_id, class: 'hdt-product-form', novalidate: 'novalidate' -%}
             <input type="hidden" name="id" value="{{ variant.id }}">
             <input type="hidden" name="quantity" value="1">
             <button type="submit" name="add" class="zarnur-card__btn">
-              <span>Add To Cart</span>
+              <span>Add to Cart</span>
             </button>
           {%- endform -%}
         </wrapp-hdt-pr-frm>
       {%- else -%}
-        <a href="{{ card_product.url }}" class="zarnur-card__btn">Choose Options</a>
+        <a href="{{ card_product.url }}" class="zarnur-card__btn">Add to Cart</a>
       {%- endif -%}
     </div>
   </div>

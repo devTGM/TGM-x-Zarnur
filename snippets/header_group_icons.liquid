@@ -160,7 +160,7 @@
 	{%- endif -%}
 	{%- if settings.wishlist_mode != '0' -%}
 		{%- if section.settings.enabled_wishlist -%}
-			<div class="hdt-site-nav_icon hdt-site-nav_wishlist lg:hdt-inline-flex md:hdt-inline-flex hdt-align-center hdt-hidden">
+			<div class="hdt-site-nav_icon hdt-site-nav_wishlist hdt-inline-flex hdt-align-center">
         <hdt-wishlist-a class="hdt-contents">
   				<a href="{{ routes.search_url }}/?view=wishlist" class="hdt-inline-flex hdt-align-center hdt-relative hdt-has-count-box">
             <svg width="24" height="24" aria-hidden="true" focusable="false" role="presentation"><use href="#icon-h-heart"></use></svg>
