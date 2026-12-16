@@ -488,6 +488,10 @@
   padding-block-start: 0 !important;
 }
 
+.zarnur-pdp__buy-now[hidden] {
+  display: none !important;
+}
+
 .zarnur-pdp__buy-now .shopify-payment-button__button,
 .zarnur-pdp__buy-now #razorpay-magic-btn,
 .zarnur-pdp__buy-now button {
@@ -1094,9 +1098,34 @@
     font-size: 22px;
     line-height: 1.24;
   }
-  /* Hide inline CTA row on mobile — Peora uses the fixed bottom sticky bar */
+  /* Mobile: keep the real payment button (Razorpay Magic) live, pinned over the sticky bar Buy Now slot */
   .zarnur-pdp__cta-row {
+    display: block;
+    margin: 0;
+    block-size: 0;
+  }
+  .zarnur-pdp__cta-row > .zarnur-pdp__btn--atc {
     display: none;
+  }
+  .zarnur-pdp__cta-row .zarnur-pdp__buy-now {
+    position: fixed;
+    z-index: 51;
+    inset-block-end: 8px;
+    inset-inline-end: 12px;
+    inline-size: calc((100vw - 24px - 54px - 16px) / 2);
+    block-size: 46px;
+  }
+  .zarnur-pdp__cta-row .zarnur-pdp__buy-now .shopify-payment-button__button,
+  .zarnur-pdp__cta-row .zarnur-pdp__buy-now #razorpay-magic-btn,
+  .zarnur-pdp__cta-row .zarnur-pdp__buy-now button {
+    block-size: 46px !important;
+    min-block-size: 46px !important;
+    padding: 8px 12px !important;
+    border-radius: 8px !important;
+    font-size: 1.4rem !important;
+  }
+  .zarnur-pdp__sticky-bar [data-pdp-buy-now-sticky] {
+    visibility: hidden;
   }
   .zarnur-pdp__offers-box {
     margin-block: 12px 14px;
