@@ -316,6 +316,7 @@
         "tile_1_url": "\/collections\/all?filter.v.price.lte=1000",
         "tile_2_label": "₹2000",
         "tile_2_url": "\/collections\/all?filter.v.price.lte=2000",
+        "tile_2_product": "mayura-pastel-navratna-choker-set",
         "tile_3_label": "₹5000",
         "tile_3_url": "\/collections\/all?filter.v.price.lte=5000"
       }

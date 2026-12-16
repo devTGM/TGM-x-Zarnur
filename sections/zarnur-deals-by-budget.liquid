@@ -207,6 +207,9 @@
   endif
 
   assign tile2_img = section.settings.tile_2_image
+  if tile2_img == blank and section.settings.tile_2_product != blank
+    assign tile2_img = section.settings.tile_2_product.featured_image
+  endif
   if tile2_img == blank
     assign tile2_img = col_under_2k.products.first.featured_image | default: collections['bangle-and-bracelet'].products.first.featured_image | default: collections['pendant-sets'].products.first.featured_image
   endif
@@ -399,6 +402,11 @@
       "type": "image_picker",
       "id": "tile_2_image_mobile",
       "label": "Image (mobile, optional)"
+    },
+    {
+      "type": "product",
+      "id": "tile_2_product",
+      "label": "Or use product image"
     },
     {
       "type": "text",
