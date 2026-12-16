@@ -1035,6 +1035,80 @@
         }
       });
     }
+
+    // Suppress Snap Cart Drawer during Razorpay Buy Now checkout (Add to Cart unaffected)
+    (function () {
+      if (!buyNowWrap) return;
+      var docEl = document.documentElement;
+      var FLOW = 'zarnur-buynow-flow';
+      var SNAP_ROOT = '#w4root, #wizz4-cart-drawer, .wizz4-cart-drawer, snap-cart-drawer, [id*="snap" i][id*="cart" i], [class*="snap-cart" i], [class*="snapcart" i], [id*="snapcart" i]';
+      var active = false, sawRzp = false, poll = null, giveUp = null;
+      function rzpOpen() {
+        var frames = document.querySelectorAll('iframe[src*="razorpay.com"]');
+        for (var i = 0; i < frames.length; i++) {
+          var r = frames[i].getBoundingClientRect();
+          var cs = window.getComputedStyle(frames[i]);
+          if (r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0') return true;
+        }
+        return false;
+      }
+      function closeSnap() {
+        var roots = document.querySelectorAll(SNAP_ROOT);
+        roots.forEach(function (snapRoot) {
+          var btn = snapRoot.querySelector('.w4-cart-head > div.wizz-header-icon-custom, [aria-label*="lose" i], button[class*="close" i]');
+          if (!btn) {
+            var contLabel = snapRoot.querySelector('.w4-snap-continue-shopping__label');
+            if (contLabel) btn = contLabel.closest('button');
+          }
+          if (btn) btn.click();
+        });
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+      }
+      function unlockScroll() {
+        docEl.classList.remove('no-scroll');
+        document.body.classList.remove('no-scroll');
+        docEl.style.removeProperty('overflow');
+        document.body.style.removeProperty('overflow');
+        document.body.style.removeProperty('top');
+        document.querySelectorAll('#wizz4-cart-drawer.wizz4-visible, .wizz4-cart-drawer-background.wizz4-visible').forEach(function (el) {
+          el.classList.remove('wizz4-visible');
+        });
+      }
+      function finish() {
+        clearInterval(poll);
+        clearTimeout(giveUp);
+        closeSnap();
+        setTimeout(function () {
+          closeSnap();
+          unlockScroll();
+          docEl.classList.remove(FLOW);
+        }, 400);
+        active = false;
+      }
+      function start() {
+        if (active) return;
+        active = true;
+        sawRzp = false;
+        docEl.classList.add(FLOW);
+        poll = setInterval(function () {
+          if (rzpOpen()) {
+            sawRzp = true;
+          } else if (sawRzp) {
+            finish();
+          }
+        }, 300);
+        giveUp = setTimeout(function () {
+          if (!sawRzp) {
+            clearInterval(poll);
+            docEl.classList.remove(FLOW);
+            unlockScroll();
+            active = false;
+          }
+        }, 12000);
+      }
+      buyNowWrap.addEventListener('pointerdown', start, true);
+      buyNowWrap.addEventListener('click', start, true);
+    })();
   })();
 </script>
 

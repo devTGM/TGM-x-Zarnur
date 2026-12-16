@@ -1252,3 +1252,19 @@
     color: #777777;
   }
 }
+
+/* Hide Snap Cart Drawer while Razorpay Buy Now checkout is running */
+html.zarnur-buynow-flow #w4root,
+html.zarnur-buynow-flow #wizz4-cart-drawer,
+html.zarnur-buynow-flow .wizz4-cart-drawer,
+html.zarnur-buynow-flow .wizz4-cart-drawer-background,
+html.zarnur-buynow-flow snap-cart-drawer,
+html.zarnur-buynow-flow [id*="snap" i][id*="cart" i],
+html.zarnur-buynow-flow [class*="snap-cart" i],
+html.zarnur-buynow-flow [class*="snapcart" i],
+html.zarnur-buynow-flow [id*="snapcart" i] {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
