@@ -317,6 +317,22 @@
   cursor: not-allowed;
 }
 
+.zarnur-card__btn--soldout,
+.zarnur-card__btn--soldout:disabled,
+.zarnur-card__btn--soldout:hover {
+  background-color: #f1f1f1 !important;
+  border: 1px dashed #c4c4c4 !important;
+  color: #8a8a8a !important;
+  opacity: 1;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.zarnur-card--soldout .zarnur-card__img {
+  filter: grayscale(0.45);
+  opacity: 0.82;
+}
+
 /* ==========================================
    CAROUSEL TRACK & CONTROLS
 ========================================== */

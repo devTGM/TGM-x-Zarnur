@@ -26,7 +26,7 @@
   assign is_remove_wl = wishlist_remove | default: false
 -%}
 
-<article class="zarnur-card" style="--zarnur-card-radius: {{ card_radius | default: 12 }}px;">
+<article class="zarnur-card{% unless card_product.available %} zarnur-card--soldout{% endunless %}" style="--zarnur-card-radius: {{ card_radius | default: 12 }}px;">
   <div class="zarnur-card__media-wrap">
     <a href="{{ card_product.url }}" class="zarnur-card__media-link" aria-label="{{ card_product.title | escape }}">
       {%- if card_product.featured_media != blank -%}
@@ -90,7 +90,7 @@
 
     <div class="zarnur-card__cta-wrap">
       {%- if card_product.available == false -%}
-        <button type="button" class="zarnur-card__btn" disabled>Sold Out</button>
+        <button type="button" class="zarnur-card__btn zarnur-card__btn--soldout" disabled aria-disabled="true">Sold Out</button>
       {%- elsif card_product.variants.size == 1 -%}
         <wrapp-hdt-pr-frm class="hdt-contents">
           {%- assign card_form_id = 'zarnur-card-form-' | append: section_id | append: '-' | append: card_product.id -%}
